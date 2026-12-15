@@ -35,8 +35,8 @@ should keep running.
 - A `sprite` item gives a `file` without its size, and loads at the pack's `spriteSize`. Set that to 128 to
   load every sprite smaller, or give one sprite its own `size`. Pick the smallest that stays sharp at the size
   the sprite is drawn.
-- `input.ts` samples movement, the pointer and pause. `arena.ts` owns run state and movement,
-  and `arenaView.ts` displays the geometric placeholders. See [NOTES.md](NOTES.md).
+- `input.ts` samples movement, aim, fire, detail mode and pause. `arena.ts` owns combat and movement.
+  `arenaView.ts` presents the resulting state. See [NOTES.md](NOTES.md).
 - `debug.ts` holds the game's debug controls (`game.cheats.add`), added at boot by `main.ts`: a jump to any
   screen is there already, and the game adds its own (a level, a power-up, win now). It also registers the run's
   state for inspection (`game.inspect.state(() => run)`) once the game keeps one.

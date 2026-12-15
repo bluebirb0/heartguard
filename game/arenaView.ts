@@ -1,35 +1,88 @@
-import { game } from './engine.js';
-import type { Arena, Point } from './arena.js';
+import { game, type Sprite } from './engine.js';
+import type { Arena, Body, Enemy, Point } from './arena.js';
+import { type Bar, healthBar, placeBar } from './ui/healthBars.js';
+import { createVein } from './vein.js';
 
-const BORDER = 4;
-const CURSOR_RADIUS = 12;
-const CURSOR_CENTER = CURSOR_RADIUS + 3;
+const HEART_COLOR = '#ff5252';
+const GUARD_COLOR = '#66efcc';
+const ENEMY_COLOR = '#ffd179';
 
-function disc(id: string, body: Point & { radius: number }, fill: string, outline: string)
+function actor(body: Body, id: string, texture: string, z: number, fill: string)
 {
-    const { x, y, radius: r } = body;
-    const shape = game.graphics({ id, layer: 'world', x, y, width: r * 2, height: r * 2 });
-    shape.circle(r, r, r, outline).circle(r, r, r - BORDER, fill);
-    return shape.handle;
+    const size = body.radius * 2;
+    const sprite = game.spawn({ id, texture, x: body.x, y: body.y, width: size, height: size, layer: 'world', z });
+    const shade = game.spawn({ id: 'shadow', texture: 'shade', layer: 'world', z: -2,
+        width: size, height: size * 0.3, x: body.x, y: body.y + body.radius * 0.8 });
+    const bar = healthBar(body, fill);
+
+    function update(placed: Bar[] | null): void {
+        sprite.x = shade.x = body.x;
+        sprite.y = body.y;
+        shade.y = body.y + body.radius * 0.8;
+        sprite.tint = body.hitFlash > 0 ? '#ff6060' : '#ffffff';
+        placeBar(bar, body, placed, id === 'heart');
+    }
+    function destroy(): void {
+        bar.kill();
+        sprite.destroy();
+        shade.destroy();
+    }
+    return { sprite, update, destroy };
 }
 
-export function createArenaView({ heart, player }: Arena)
+export function createArenaView(arena: Arena)
 {
-    disc('heart', heart, '#ef4055', '#ff8992');
-    const guard = disc('player', player, '#38daca', '#d1fff7');
-    const c = CURSOR_CENTER;
-    const cursor = game.graphics({
-        id: 'cursor', layer: 'front', width: c * 2, height: c * 2,
-        x: heart.x, y: heart.y - heart.radius * 2,
-    });
-    cursor.ring(c, c, CURSOR_RADIUS, 5, '#10162a').ring(c, c, CURSOR_RADIUS, 2, '#ffffff');
+    const { player, heart } = arena;
+    const vein = createVein(heart, player);
+    const aura = game.spawn({ id: 'glow', texture: 'aura', x: heart.x, y: heart.y, layer: 'back' });
+    const core = actor(heart, 'heart', 'heart', 0, HEART_COLOR);
+    const guard = actor(player, 'player', 'guard', 2, GUARD_COLOR);
+    const blaster = game.spawn({ id: 'blaster', texture: 'blaster', x: player.x, y: player.y, layer: 'world', z: 3 });
+    const sight = game.spawn({ id: 'cursor', texture: 'sight', x: heart.x, y: heart.y - 2 * heart.radius, layer: 'front', z: 5 });
+    const enemies = new Map<Enemy, ReturnType<typeof actor>>();
+    const drops: Sprite[] = [];
 
-    return (pointer: Point | null): void => {
-        guard.x = player.x;
-        guard.y = player.y;
-        if (pointer) {
-            cursor.handle.x = pointer.x;
-            cursor.handle.y = pointer.y;
+    return (aim: Point | null, details: boolean, dt: number): void => {
+        vein(dt);
+        const placed: Bar[] | null = details ? [] : null;
+        core.update(placed);
+        guard.update(placed);
+        aura.alpha = heart.hitFlash > 0 ? 1 : 0.68 + 0.15 * Math.cos(arena.elapsed * 7);
+        if (aim) {
+            sight.x = aim.x;
+            sight.y = aim.y;
         }
+        const angle = Math.atan2(sight.y - player.y, sight.x - player.x);
+        guard.sprite.sx = Math.cos(angle) < 0 ? -1 : 1;
+        blaster.rot = angle;
+        blaster.sy = guard.sprite.sx;
+        blaster.x = player.x + Math.cos(angle) * 13;
+        blaster.y = player.y + Math.sin(angle) * 13 + 4;
+
+        for (const [enemy, view] of enemies) {
+            if (enemy.hp > 0) continue;
+            view.destroy();
+            enemies.delete(enemy);
+            game.particles.burst({ x: enemy.x, y: enemy.y, count: 12, speed: [48, 112],
+                size: [3, 8], lifespan: [0.16, 0.32], color: { random: ['#ff8575', '#ffdfba', '#c85768'] } });
+        }
+        for (const enemy of arena.enemies) {
+            let view = enemies.get(enemy);
+            if (!view) {
+                view = actor(enemy, 'enemy', 'germ', 1, ENEMY_COLOR);
+                enemies.set(enemy, view);
+            }
+            view.update(placed);
+            view.sprite.sx = enemy.x < heart.x ? -1 : 1;
+            view.sprite.rot = 0.09 * Math.sin(arena.elapsed * 9 + enemy.id);
+        }
+
+        const shots = arena.projectiles.shots;
+        while (drops.length > shots.length) drops.pop()?.destroy();
+        shots.forEach(({ x, y }, i) => {
+            const drop = drops[i] ??= game.spawn({ id: 'shot', texture: 'blood', x, y, layer: 'world', z: 4 });
+            drop.x = x;
+            drop.y = y;
+        });
     };
 }

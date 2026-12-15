@@ -36,8 +36,9 @@ export const Title = {
             return;
         }
         const W = game.screen.width, H = game.screen.height;
-        game.background.gradient('#141a3a', '#3a2a5a');
-        // The name in the skin's `heading`, and Play in its `good` colour (main.ts chooses the skin).
+        game.background.picture('tissue', 'cover');
+        game.spawn({ id: 'glow', texture: 'aura', x: W / 2, y: H * 0.21, layer: 'back' });
+        game.spawn({ id: 'heart', texture: 'heart', x: W / 2, y: H * 0.21, layer: 'world' });
         game.ui.label({ anchor: 'center', y: -H * 0.12, w: W - 64, h: 160, text: NAME, style: 'heading' });
         let starting = false;
         const start = (): void => {
@@ -46,6 +47,8 @@ export const Title = {
             void game.assets.load(assets, { pack: 'game' }).then(() => game.scenes.go('play'));
         };
         game.ui.button({ anchor: 'center', y: H * 0.1, h: 96, text: 'Play', style: 'good', icon: 'play', onClick: start });
+        game.text('WASD / Arrows to move     •     Hold left click to fire     •     R for health bars',
+            W / 2, H * 0.79, { size: 20, font: 'sans-bold', color: '#ffe4cb', stroke: { color: '#410b16', width: 2 } });
         game.step('title', () => {
             if (game.input.keyPressed('Space') || game.input.keyPressed('Enter')) start();
         });

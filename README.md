@@ -1,7 +1,8 @@
 # Heartguard
 
-Phaser AE movement prototype in a fixed 1280 × 720 arena. Select Play, then
-move with WASD or the arrow keys. The white ring follows the mouse.
+Defend the heart in a fixed 1280 × 720 Phaser AE arena. Move with WASD or
+the arrow keys, aim with the mouse and hold left click to fire. Press R to
+toggle health bars and P or Escape to pause.
 
 ## Local development
 
@@ -30,6 +31,7 @@ Use a new sibling path if the one below already exists.
 npx -y @phaser-ae/cli@0.8.1 build heartguard ../heartguard-runtime
 mv ../heartguard-runtime/phaser ../heartguard-runtime/.phaser .
 mv ../heartguard-runtime/game/node_modules game/
+npm run packs -- add bars actors projectile-patterns
 npm run build
 npm run smoke
 ```

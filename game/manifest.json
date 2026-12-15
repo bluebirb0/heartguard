@@ -16,13 +16,35 @@
       "id": "ui-skins"
     },
     {
-      "id": "ui-skin-candy"
+      "id": "ui-skin-candy",
+      "options": {
+        "color": "#c43238",
+        "surface": "#571120",
+        "roles": {
+          "good": "#ed4537"
+        }
+      }
     },
     {
       "id": "save",
       "options": {
         "namespace": "heartguard"
       }
+    },
+    {
+      "id": "typography"
+    },
+    {
+      "id": "bars"
+    },
+    {
+      "id": "maths"
+    },
+    {
+      "id": "actors"
+    },
+    {
+      "id": "projectile-patterns"
     }
   ]
 }
