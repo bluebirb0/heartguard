@@ -1,8 +1,8 @@
 {
   "name": "heartguard",
   "screen": {
-    "width": 720,
-    "height": 1280,
+    "width": 1280,
+    "height": 720,
     "fit": "letterbox",
     "background": "#000000"
   },

@@ -1,7 +1,7 @@
 # Heartguard
 
-Phaser AE 2D starter with a 720 × 1280 portrait viewport. The menus work.
-The play scene is intentionally empty until the game rules are defined.
+Phaser AE movement prototype in a fixed 1280 × 720 arena. Select Play, then
+move with WASD or the arrow keys. The white ring follows the mouse.
 
 ## Local development
 

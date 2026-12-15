@@ -35,9 +35,8 @@ should keep running.
 - A `sprite` item gives a `file` without its size, and loads at the pack's `spriteSize`. Set that to 128 to
   load every sprite smaller, or give one sprite its own `size`. Pick the smallest that stays sharp at the size
   the sprite is drawn.
-- Keys are read straight from `game.input` in a step: `keyDown('ArrowLeft')` while held, `keyPressed('Space')`
-  the step it goes down. `input.ts` adds taps and swipes for a phone: `tapped()` for a tap or click in world units
-  and `swiped()` for a swipe. A scene calls `listen()` in its `enter()` and stops listening in its `exit()`.
+- `input.ts` samples movement, the pointer and pause. `arena.ts` owns run state and movement,
+  and `arenaView.ts` displays the geometric placeholders. See [NOTES.md](NOTES.md).
 - `debug.ts` holds the game's debug controls (`game.cheats.add`), added at boot by `main.ts`: a jump to any
   screen is there already, and the game adds its own (a level, a power-up, win now). It also registers the run's
   state for inspection (`game.inspect.state(() => run)`) once the game keeps one.
@@ -45,7 +44,7 @@ should keep running.
   it. A title screen designed on phaser.io comes as `title-screen` in the `title` pack: with the `title-screen`
   pack in the manifest, `Title.ts` plays it as designed, Start included; without one it shows the game's name
   (`NAME`) as a heading and a Play button over a gradient. The way between them is already there: Play, Space or
-  Enter starts from the title, and Play again, Space or Enter plays again from game over (Title goes back), and `Play.ts` reads taps and swipes each step. `Play.ts` puts the pause and sound buttons top right (`game.ui.pauseButton()`, `game.ui.muteButton()`, in
+  Enter starts from the title, and Play again, Space or Enter plays again from game over (Title goes back). `Play.ts` puts the pause and sound buttons top right (`game.ui.pauseButton()`, `game.ui.muteButton()`, in
   the engine's icons), and the pause button, P or Escape opens `Pause.ts`, the pause menu, over play: Resume,
   Restart, Title and the sound. Use the engine's icons on buttons (`icon: 'restart'`, docs/ui.md), or the
   design's own art by name, never letters standing in for a symbol. Delete a screen the game

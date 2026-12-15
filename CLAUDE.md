@@ -12,7 +12,7 @@ as a pixel-art studio, and keeps working after each publish. **Give the person t
   started with no name is "Untitled game" until then).
 - `design/idea.md`, when there is one, is their idea.
 - `design/changes/` gets their change requests from the review page (`npm run -s changes`).
-- `game/` is the game, made from Phaser AE's 2d skeleton on a 720×1280 screen. Read `game/README.md` first:
+- `game/` is the game, made from Phaser AE's 2d skeleton on a 1280×720 screen. Read `game/README.md` first:
   what each file is and how to lay out the code.
 - `phaser/` is Phaser AE: the kernel, the tools that build and play a game, and this folder's own copy of the CLI.
   Don't change it.
@@ -39,7 +39,7 @@ as a pixel-art studio, and keeps working after each publish. **Give the person t
   `game/docs/make-a-2d-game.md`. A pack's types are in `game/node_modules/@phaser-ae/<id>/types`; the kernel (the
   `game` object's own API) is TypeScript source in `phaser/engine/kernel/src`, and its page is `game/docs/00-kernel.md`.
 - Game code reaches the engine through `import { game } from './engine.js'`.
-- **Use what the skeleton already does before you write your own.** `input.ts` has taps and swipes; `art.ts` is
+- **Use what the skeleton already does before you write your own.** `input.ts` reads movement and pointer input; `art.ts` is
   where pictures are painted; `debug.ts` is where the debug controls go.
 
 ## Commands

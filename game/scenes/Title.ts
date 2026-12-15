@@ -14,7 +14,7 @@ import assets from '../assets.json';
  *
  * A game that drops straight into play can delete this file and go to 'play' from main.ts.
  */
-const NAME = 'Game';
+const NAME = 'HeartGuard';
 
 /**
  * A title screen designed on phaser.io arrives as a file in the 'title' pack (`title-screen`). With the
