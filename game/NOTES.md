@@ -1,48 +1,65 @@
-# HeartGuard combat prototype
+# HeartGuard
 
-## How to test
+## Play and test
 
-Run `npm run serve`. The logical arena is 1280 × 720.
+Run `npm run serve` for the 1280 × 720 arena. Try
+`npm run play -- "key Enter; wait 0.5; key KeyB; shot shop; inspect"`.
+Use `cheat screen play` for a fresh run. The other screen cheats are
+`title` and `gameover`. Close the controlled browser with `npm run play -- stop`.
 
-- **title** starts a run with Play, Space or Enter.
-- **play** starts the guard at (896, 504). Move with WASD or arrows. Aim
-  with the mouse. Click once to shoot or hold the left button for rapid fire.
-  Cross the heart at (640, 360) and move out to the edges. Only the curve
-  should trail behind. The vein has no collision or range limit.
-- Press **R** to toggle bars for the heart (red), player (mint) and all
-  current and future enemies (gold). The preference survives retries.
-  The player stays at 100 HP because enemies only attack the heart.
-- **pause** opens via P, Escape or the upper-right pause button. Check
-  that the arena freezes. Resume continues the run, Restart starts fresh,
-  Title returns to the menu. The sound button toggles mute.
-- **gameover** opens at zero heart HP. Play again, Space or Enter restarts.
-  Title takes you back to the opening menu.
+- **title** starts a run with Start run, Space or Enter.
+- **play** starts at (896, 504). Move with WASD or arrows, aim with the mouse
+  and hold left click to fire. Hold a movement key and release it during a
+  right-click to check that the guard stops and the context menu stays closed.
+- **Space** dashes up to 150 px along the movement direction, or toward the
+  pointer when standing still. The blue bar refills in 1.8 s. Walk, dash
+  and shoot into the heart at (640, 360) or any structure to check blocking.
+- **B** or the upper-right Market button opens the live shop. Use the wheel
+  or arrows to scroll. Pharma and Demon are previews for later progression.
+  Choose a quantity with minus or plus, then Buy. Click once per placement.
+  The whole order must be affordable. Only valid placements cost plasma.
+  Esc or B cancels the remainder. The close button also dismisses the shop.
+- Try a Graft at (841, 504) and press **E** within 26 px of its edge to
+  supply it. An unpowered vessel gets its inlet from your previous source.
+  E near a powered vessel or the heart transfers only the guard's inlet.
+  E in open space detaches. A detached guard walks at 40% speed and cannot
+  fire. Approach a supplied vessel or the heart and press E to reconnect.
+- **R** toggles world-space health bars, flow labels and total income.
+  Labels can overlap and move out of view. Check the top-left spawn lane.
+  Detail mode survives retries. The dash meter is always on.
+- **pause** opens via P, the upper-right pause button or Esc outside the
+  shop and placement. Test Resume, Restart, Main menu and sound toggle.
+- **gameover** opens at zero heart HP. Play again, Space or Enter starts
+  a fresh run. Title returns to the opening menu.
 
-## Tuning and inspection
+## Rules
 
-- Three enemies start just outside the arena. Another arrives every 0.95 s.
-  Each seven spawns include one from above and two from each other edge.
-  Enemies prefer open approaches but can overlap in a crowd.
-- Enemies have 30 HP. Each shot does 10 damage at 10 shots per second.
-  Heart contact occurs at a center distance of 73 (56 + 17). Each enemy
-  deals 4 damage on arrival and every second thereafter. The heart has 150 HP.
-- From a fresh title try `npm run play -- "key Enter; wait 4; key KeyR; inspect"`.
-  The state includes health, shots, enemies and elapsed simulation time.
-  Inspect IDs start with heart, player, enemy, shot, cursor, vein and bar-bar.
-  Use `cheat screen play` to jump to a fresh run. The same command accepts
-  title or gameover. Close the test browser with `npm run play -- stop`.
+- Each run starts with 600 plasma. Each direct heart outlet generates
+  100/s. The Aortic Bulb costs 1800, has 60 HP and multiplies flow by 1.5.
+  Two in series supply 225/s. A Capillary Graft (600, 40 HP) and an Arterial
+  Knot (1050, 150 HP) forward their input unchanged. All split output
+  equally across downstream links. Only the guard's inlet and unused
+  terminal output enter the wallet. Destroying a vessel interrupts supply
+  downstream. Reconnect the orphan to a live source to restore it.
+- Shots cost 1 plasma and deal 10 damage at 900 px/s. Enemies arrive every
+  1.6 seconds after two initial spawns. Every fourth is purple (50 HP and
+  5 damage, versus 30 HP and 4 damage). Enemies prefer nearby structures
+  within 150 px, attack once per second and retarget after destruction.
+  Death stains fade over 4.3 seconds. Enemies currently ignore the guard.
 
 ## Source map
 
-- main.ts registers scenes and starts the engine. debug.ts registers the screen cheat.
-- scenes/Title.ts, Play.ts, Pause.ts and GameOver.ts own the screen lifecycle.
-  Play samples input.ts once per fixed step and manages the display preference.
-- arena.ts owns run state, motion, spawning, attack timing and health. It uses
-  the renderer-independent actors and projectile-patterns packs for pursuit and
-  swept hits. Lethal shots resolve before contact damage.
-- arenaView.ts synchronizes sprites and particles. vein.ts draws the tether.
-  ui/healthBars.ts positions the bars pack's meters above visible entities.
-- art.ts paints the actors, projectiles and reticle at startup. art/heart.ts,
-  art/tissue.ts and art/paint.ts supply the heart, arena and drawing helpers.
-- manifest.json selects packs, screen and theme. manifest.lock.json pins the
-  resolved versions. Phaser AE manages assets.json.
+- main.ts boots the game. scenes/ owns screen lifetimes. debug.ts registers
+  the screen cheat. input.ts samples controls and manages the play cursor.
+- arena.ts owns movement, spawning and combat. collision.ts defines the
+  heart shape and swept motion. targeting.ts chooses enemy objectives.
+  vascular.ts holds the catalog, transactions and directed flow network.
+- arenaView.ts syncs frame animations and depth. vein.ts draws links and
+  pulses. effects.ts owns particles and decals. art.ts and art/ paint sheets.
+- ui/market.ts handles the HUD, interaction hints and build mode. ui/shop.ts
+  and ui/shopArt.ts build the shop. ui/healthBars.ts anchors meters and
+  ui/theme.ts defines styles. manifest.json and manifest.lock.json pin packs.
+- Inspect IDs include market, shop, tab-market, tab-pharma, tab-demon,
+  more-graft, less-graft, buy-bulb, buy-graft, buy-knot, scroll-down,
+  scroll-up, close-shop, preview, footprint, structure, player, heart, vein,
+  links, cursor, shot, enemy and splat.

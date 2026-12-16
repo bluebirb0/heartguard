@@ -1,39 +1,63 @@
 import { game } from '../engine.js';
-import { type Body, ENEMY_RADIUS } from '../arena.js';
+import { DASH_COOLDOWN, type Arena, type Body } from '../arena.js';
 
-export type Bar = ReturnType<typeof game.bars.create>;
+const INK = '#120d15';
 
-export function healthBar(body: Body, fill: string): Bar
+export function rate(value: number): string
+{
+    return String(Math.round(value * 100) / 100);
+}
+
+function meter(width: number, height: number, fill: string, max: number)
 {
     return game.bars.create({
-        style: 'flat', layer: 'front', visible: false,
-        width: body.radius * 2 + 8, height: body.radius > 25 ? 10 : 6,
-        fill, radius: 'pill', track: '#310916', border: 1.4, borderColor: '#2a0610',
-        max: body.maxHp, value: body.hp, ease: 0.04,
+        style: 'flat', layer: 'front', visible: false, width, height,
+        fill, radius: 0, edge: 'flat', track: '#3b242b', border: 1, borderColor: INK,
+        max, value: max, ease: 0,
     });
 }
 
-/** Place the heart and player first. Stack nearby enemy bars without moving their owners. */
-export function placeBar(bar: Bar, body: Body, placed: Bar[] | null, aboveAttackers: boolean): void
+export function dashBar(arena: Arena)
 {
-    const { width, height } = game.screen;
-    bar.value = body.hp;
-    bar.visible = placed !== null && body.x >= 0 && body.x <= width && body.y >= 0 && body.y <= height;
-    if (!placed || !bar.visible) return;
+    const bar = meter(46, 5, '#62bfff', DASH_COOLDOWN);
+    bar.visible = true;
+    return () => {
+        bar.x = arena.player.x;
+        bar.y = arena.player.y - arena.player.radius - 6;
+        bar.value = DASH_COOLDOWN - arena.dashCooldown;
+    };
+}
 
-    // Clear the row of attackers and their own meters above the heart.
-    const clearance = aboveAttackers ? 2 * ENEMY_RADIUS + 14 : 0;
-    const preferred = Math.max(6, body.y - body.radius - 10 - clearance);
-    // Leave room for the pause and sound buttons in the upper right.
-    const right = preferred < 78 ? width - 146 : width;
-    bar.x = Math.max(bar.width / 2, Math.min(right - bar.width / 2, body.x));
-    let y = preferred;
-    // At the top edge there may only be room to stack downwards.
-    const direction = preferred < 64 ? 1 : -1;
-    while (placed.some(other => Math.abs(bar.x - other.x) < (bar.width + other.width) / 2 + 2 &&
-        Math.abs(y - other.y) < (bar.height + other.height) / 2 + 2)) {
-        y += direction * 10;
+/** Keep the group fixed to its owner. The camera clips it at the arena edge. */
+export function healthBar(body: Body, fill: string, flow?: () => string, owner = '')
+{
+    const width = owner === 'heart' ? 126 : flow ? 76 : 38;
+    const height = flow ? 8 : 6;
+    const bar = meter(width, height, fill, body.maxHp);
+    const text = flow && game.text('', 0, 0, { font: 'mono-bold', size: 14, color: '#fff1db', layer: 'front', z: 2 });
+    const backing = flow && game.spawn({ texture: 'white', id: 'rate', layer: 'front', z: 1,
+        x: 0, y: 0, height: 19, tint: INK, alpha: 0.95 });
+
+    function update(details: boolean): void {
+        const bottom = body.y - body.radius - (owner === 'player' ? 11 : 7);
+        bar.x = body.x;
+        bar.y = bottom - height / 2;
+        bar.value = body.hp;
+        bar.visible = details;
+        if (text && backing && flow) {
+            text.visible = backing.visible = details;
+            text.x = backing.x = body.x;
+            text.y = backing.y = bottom - height - 10;
+            if (details) {
+                text.text = flow();
+                backing.width = Math.max(width, text.width + 12);
+            }
+        }
     }
-    bar.y = y;
-    placed.push(bar);
+    function destroy(): void {
+        bar.kill();
+        text?.destroy();
+        backing?.destroy();
+    }
+    return { update, destroy };
 }

@@ -24,10 +24,15 @@ export function line(g: Brush, path: string, color: Ink, width: number): void
     g.stroke(new Path2D(path));
 }
 
-export function shape(g: Brush, path: string, color: Ink, edge = '#360b18', width = 2): void
+export function fill(g: Brush, path: string, color: Ink): void
 {
     g.fillStyle = color;
     g.fill(new Path2D(path));
+}
+
+export function shape(g: Brush, path: string, color: Ink, edge = '#360b18', width = 2): void
+{
+    fill(g, path, color);
     line(g, path, edge, width);
 }
 

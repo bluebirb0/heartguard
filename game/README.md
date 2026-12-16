@@ -15,14 +15,10 @@ should keep running.
   loads the `game` pack quietly while the title is up. The loading screen is a bar and the percentage on the game's
   background colour (`screen.background`). The game is ready (`game.ready`) once all of that has landed and the
   loading screen has gone; debug controls run before then wait for it.
-- The menus wear one UI skin. The manifest composes `ui-skins` and `ui-skin-candy` after the core, and `main.ts`
-  chooses it (`game.ui.theme = 'candy'`) before the first load, so its font loads under the loading screen
-  (docs/ui-skins.md). Style every widget with the skin's styles, never with style data of your own: `style: 'good'`
-  for the way into play, `'warn'`, `'bad'`, `'flat'` or a colour name (`'orange'`) for the others, `'icon'` for a
-  round icon button and `'heading'` for a title. Never give a button a width: it fits its icon and caption. Recolour
-  the skin with its pack's options in the manifest (`{ "id": "ui-skin-candy", "options": { "color": "pink" } }`), or
-  put another skin pack in its place (`ui-skin-jelly`, `-glossy`, `-bubble`, `-block`, `-cartoon`, `-wood`, `-timber`,
-  `-metal`, `-bezel` or `-candystripe`) and choose its name. Keep to one: a game carries every skin it composes.
+- `ui/theme.ts` defines the HeartGuard menu theme using Phaser AE's UI pack.
+  Menu actions use the shared `good`, `default` and `icon` roles. Combat readouts
+  use the monospace `instrument` role. Use the named styles so new screens
+  share the burgundy and gold palette and control states.
 - `assets.json` lists the files the game loads. `baseURL` is set once, and each item gives a `kind`, a `key`
   and a `url`. The url is a file name under the base, or a full `https://` address for a file from anywhere
   else. Use a file by its key: `texture: 'player'` for a picture, `game.sound.sample('jump')` for a sound and
@@ -35,7 +31,7 @@ should keep running.
 - A `sprite` item gives a `file` without its size, and loads at the pack's `spriteSize`. Set that to 128 to
   load every sprite smaller, or give one sprite its own `size`. Pick the smallest that stays sharp at the size
   the sprite is drawn.
-- `input.ts` samples movement, aim, fire, detail mode and pause. `arena.ts` owns combat and movement.
+- `input.ts` samples movement, aim, fire, dash, market, tether, detail and pause actions. `arena.ts` owns combat and movement.
   `arenaView.ts` presents the resulting state. See [NOTES.md](NOTES.md).
 - `debug.ts` holds the game's debug controls (`game.cheats.add`), added at boot by `main.ts`: a jump to any
   screen is there already, and the game adds its own (a level, a power-up, win now). It also registers the run's

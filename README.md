@@ -1,14 +1,19 @@
 # Heartguard
 
 Defend the heart in a fixed 1280 × 720 Phaser AE arena. Move with WASD or
-the arrow keys, aim with the mouse and hold left click to fire. Press R to
-toggle health bars and P or Escape to pause.
+the arrow keys, aim with the mouse and hold left click to fire. Press Space to
+dash in the movement direction or toward the pointer when stationary.
+The blue bar shows dash recovery. Open the market with B, scroll through
+the structures, choose a quantity and click Buy. Place each vessel with
+a click and press E nearby to connect it. Only placed vessels cost plasma.
+Press E in open space to detach. Use R to inspect flow and health, Esc
+to cancel construction and P to pause.
 
 ## Local development
 
 Use Node.js 20 or newer. In the initialized workspace, run
 `npm run serve` and open http://localhost:4173. The first run needs
-network access for the UI font.
+network access for the UI fonts.
 
 | Command | Purpose |
 | --- | --- |

@@ -1,47 +1,99 @@
-import { game } from './engine.js';
-import type { Point } from './arena.js';
+import { game, type Sprite } from './engine.js';
+import type { Arena, Point } from './arena.js';
+import { sourceBody } from './vascular.js';
 
-const MAX_BEND = 58;
+const SAG = 62;
+type Brush = OffscreenCanvasRenderingContext2D;
 
-/** Rotate a narrow strip between the two anchors instead of repainting a screen-sized canvas. */
-export function createVein(heart: Point, player: Point)
+function curve(g: Brush, x: number, y: number, cx: number, cy: number, endX: number, endY: number): void
 {
-    const width = Math.ceil(Math.hypot(game.screen.width, game.screen.height) / 2) + 12;
-    const vein = game.graphics({ id: 'vein', layer: 'world', width, height: MAX_BEND * 2 + 16 });
-    vein.handle.z = -3;
-    const lag = { ...player };
-    let previousLength = -1, previousBend = 0;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(cx, cy, endX, endY);
+    for (const [size, color] of [[10, '#520b18'], [7, '#aa1b22'], [4, '#e43229'], [1.5, '#ff7151']] as const) {
+        g.lineWidth = size;
+        g.strokeStyle = color;
+        g.stroke();
+    }
+}
 
-    return (dt: number): void => {
-        const dx = player.x - heart.x, dy = player.y - heart.y;
-        const length = Math.hypot(dx, dy);
-        const ease = 1 - Math.exp(-8 * dt);
-        lag.x += (player.x - lag.x) * ease;
-        lag.y += (player.y - lag.y) * ease;
-        vein.handle.visible = length > 1;
-        if (!vein.handle.visible) return;
-        vein.handle.x = (player.x + heart.x) / 2;
-        vein.handle.y = (player.y + heart.y) / 2;
-        vein.handle.rot = Math.atan2(dy, dx);
+// Give near-vertical spans a slight lateral bow as well. Otherwise a vertical
+// control offset alone would put all three points on a straight line.
+function bend(a: Point, b: Point): Point
+{
+    const distance = Math.hypot(a.x - b.x, a.y - b.y);
+    const sag = Math.min(SAG, distance * 0.25,
+        game.screen.height - (a.y + b.y) / 2 - 6);
+    const vertical = Math.max(0, 1 - Math.abs(a.x - b.x) * 3 / Math.max(1, distance));
+    const side = Math.min(sag * 0.7, game.screen.width - (a.x + b.x) / 2 - 6);
+    return { x: side * vertical, y: sag };
+}
 
-        // Only the curve trails movement. Both endpoints stay fixed to their owners.
-        const drift = ((lag.y - player.y) * dx - (lag.x - player.x) * dy) / length;
-        const slack = Math.min(MAX_BEND, length * 0.24);
-        const bend = Math.round(slack + drift * 0.9);
-        if (length === previousLength && bend === previousBend) return;
-        previousLength = length;
-        previousBend = bend;
-        vein.clear().draw(g => {
-            g.translate((width - length) / 2, vein.height / 2);
-            g.lineCap = 'round';
-            g.beginPath();
-            g.moveTo(0, 0);
-            g.quadraticCurveTo(length * 0.55, bend, length, 0);
-            for (const [size, color] of [[10, '#520b18'], [7, '#aa1b22'], [4, '#e43229'], [1.5, '#ff7151']] as const) {
-                g.lineWidth = size;
-                g.strokeStyle = color;
-                g.stroke();
-            }
-        });
+/** Fixed routes only redraw on connection changes. The moving tether uses a narrow rotating strip. */
+export function createVeins(arena: Arena)
+{
+    const { network, player, width, height } = arena;
+    const links = game.graphics({ id: 'links', layer: 'world' });
+    links.handle.z = -4;
+    const span = Math.ceil(Math.hypot(width, height)) + 16;
+    const tether = game.graphics({ id: 'vein', layer: 'world', width: span, height: SAG * 2 + 16 });
+    tether.handle.z = -3;
+    const pulses: Sprite[] = [];
+    let revision = -1;
+    let lastX = NaN, lastY = NaN;
+
+    return (): void => {
+        if (revision !== network.revision) {
+            revision = network.revision;
+            lastX = NaN;
+            links.clear().draw(g => {
+                for (const b of network.structures) {
+                    const a = sourceBody(arena, b.source);
+                    if (!a) continue;
+                    g.globalAlpha = b.input ? 1 : 0.35;
+                    const offset = bend(a, b);
+                    curve(g, a.x, a.y, (a.x + b.x) / 2 + offset.x, (a.y + b.y) / 2 + offset.y, b.x, b.y);
+                }
+            });
+        }
+        const source = sourceBody(arena, network.playerSource);
+        tether.handle.visible = !!source;
+        if (source && (lastX !== player.x || lastY !== player.y)) {
+            lastX = player.x;
+            lastY = player.y;
+            const dx = player.x - source.x, dy = player.y - source.y;
+            const length = Math.hypot(dx, dy);
+            const angle = Math.atan2(dy, dx);
+            const offset = bend(source, player);
+            tether.handle.x = (source.x + player.x) / 2;
+            tether.handle.y = (source.y + player.y) / 2;
+            tether.handle.rot = angle;
+            // Transform the screen-down control offset into strip coordinates. This
+            // keeps the arch opening upward on the left as well as on the right.
+            tether.clear().draw(g => {
+                g.translate(span / 2, tether.height / 2);
+                const cos = Math.cos(angle), sin = Math.sin(angle);
+                curve(g, -length / 2, 0, offset.x * cos + offset.y * sin,
+                    offset.y * cos - offset.x * sin, length / 2, 0);
+            });
+        }
+
+        let used = 0;
+        function pulse(a: Point, b: Point): void {
+            const dot = pulses[used] ??= game.spawn({ id: 'flow', layer: 'world', z: -2.5,
+                texture: 'blood', scale: 0.95, x: a.x, y: a.y });
+            const t = (arena.elapsed * 0.74 + used * 0.37) % 1;
+            const offset = bend(a, b);
+            dot.x = a.x + t * (b.x - a.x) + 2 * t * (1 - t) * offset.x;
+            dot.y = a.y + t * (b.y - a.y) + 2 * t * (1 - t) * offset.y;
+            used++;
+        }
+        if (source) pulse(source, player);
+        for (const b of network.structures) {
+            const a = sourceBody(arena, b.source);
+            if (a && b.input) pulse(a, b);
+        }
+        while (pulses.length > used) pulses.pop()?.destroy();
     };
 }

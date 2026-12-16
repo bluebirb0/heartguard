@@ -23,8 +23,6 @@
     "collision": "3.0.0-2",
     "pointer": "3.0.0-3",
     "core-2d": "3.0.0-4",
-    "ui-skins": "3.0.0-2",
-    "ui-skin-candy": "3.0.0-3",
     "bars": "3.0.0-1",
     "actors": "3.0.0-2",
     "projectile-patterns": "3.0.0-3"
@@ -52,8 +50,6 @@
     "collision",
     "pointer",
     "core-2d",
-    "ui-skins",
-    "ui-skin-candy",
     "bars",
     "actors",
     "projectile-patterns"
@@ -81,8 +77,6 @@
     "collision": "b4a825aa0bbfa3de1b9d99bd87ba907080888b94b91ed36d883075ad6d45283e",
     "pointer": "c0caaf11e59334c9945d8090d34274a080f7aebd440f7a077eed76c0f4894589",
     "core-2d": "372252cc16265d3f96f2c18a040f3586f8418526c6cd15fe79a192b7b42dbc1f",
-    "ui-skins": "9c16f877ebbc0f33ffe1888cfdd9d4e0bbcdafd5f0bbf3b9640fc8797d3598c4",
-    "ui-skin-candy": "d48e8d240940faed72a40cae690d70e80ba27799e6d81106836508cd4b941756",
     "bars": "1dd87ca476b21a1ea9cc97d7570653ba849b9a7e102e6103e8f4e703ceab1c4b",
     "actors": "0ad7be88f82208cd1f8be87fcf6588897d50f1824247bba50b27c9081a6f2e08",
     "projectile-patterns": "1500847909b734d77a80cdaef0b19226c0bedc8144e4e20aee82a29ff707e99f"
