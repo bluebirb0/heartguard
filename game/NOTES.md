@@ -46,6 +46,8 @@ Use `cheat screen play` for a fresh run. The other screen cheats are
   5 damage, versus 30 HP and 4 damage). Enemies prefer nearby structures
   within 150 px, attack once per second and retarget after destruction.
   Death stains fade over 4.3 seconds. Enemies currently ignore the guard.
+- Each enemy kill has a 15% chance of dropping a bead worth 5 plasma.
+  Move within 88 px to attract it.
 
 ## Source map
 

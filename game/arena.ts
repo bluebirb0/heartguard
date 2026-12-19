@@ -1,6 +1,7 @@
 import { chips } from '@phaser-ae/actors';
 import { createProjectiles } from '@phaser-ae/projectile-patterns';
 import { contactPoint, heartParts, slidePlayer } from './collision.js';
+import { attractPlasma, dropPlasma, type PlasmaBead } from './pickups.js';
 import { selectTarget } from './targeting.js';
 import { HEART, advanceNetwork, createNetwork, removeStructure } from './vascular.js';
 
@@ -55,6 +56,7 @@ export function createArena(width: number, height: number, random: () => number)
         dashDirection: { x: 0, y: 0 }, dashTime: 0, dashCooldown: 0,
         network: createNetwork(),
         enemies: [] as Enemy[], projectiles: createProjectiles(), impacts: [] as Impact[],
+        pickups: new Set<PlasmaBead>(),
         nextSpawn: SPAWN_INTERVAL, nextShot: 0, spawned: 0, shots: 0,
     };
     for (let i = 0; i < INITIAL_ENEMIES; i++) spawnEnemy(arena);
@@ -152,8 +154,9 @@ function shoot(arena: Arena, aim: Point): void
     arena.nextShot = arena.elapsed + SHOT_INTERVAL;
 }
 
-function advanceShots({ projectiles, enemies, heart, network, impacts, width, height }: Arena, dt: number): void
+function advanceShots(arena: Arena, dt: number): void
 {
+    const { projectiles, enemies, heart, network, impacts, width, height } = arena;
     // The pack moves each shot to its last position before culling it on a hit.
     const moving = projectiles.shots;
     if (!moving.length) return;
@@ -174,7 +177,10 @@ function advanceShots({ projectiles, enemies, heart, network, impacts, width, he
         const index = enemies.findIndex(enemy => enemy.id === id);
         if (index < 0) continue; // Another hit killed this target during the same step.
         damage(enemies[index], event.damage);
-        if (!enemies[index].hp) enemies.splice(index, 1);
+        if (!enemies[index].hp) {
+            dropPlasma(arena, enemies[index]);
+            enemies.splice(index, 1);
+        }
     }
     projectiles.shots = projectiles.shots.filter(({ x, y, r }) =>
         x >= -r && x <= width + r && y >= -r && y <= height + r);
@@ -191,6 +197,7 @@ export function stepArena(arena: Arena, move: Point, aim: Point | null, fire: bo
     for (const enemy of arena.enemies) enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
 
     movePlayer(arena, move, dt, dash, aim);
+    attractPlasma(arena, dt);
     if (arena.elapsed + TIME_EPSILON >= arena.nextSpawn) {
         spawnEnemy(arena);
         arena.nextSpawn += SPAWN_INTERVAL;

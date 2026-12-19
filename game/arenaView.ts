@@ -1,5 +1,6 @@
 import { game, type Sprite } from './engine.js';
 import type { Arena, Body, Enemy, Point } from './arena.js';
+import type { PlasmaBead } from './pickups.js';
 import { dashBar, healthBar, rate } from './ui/healthBars.js';
 import type { Structure } from './vascular.js';
 import { createEffects } from './effects.js';
@@ -56,6 +57,7 @@ export function createArenaView(arena: Arena)
     const sight = game.spawn({ id: 'cursor', texture: 'sight', x: heart.x, y: heart.y - 2 * heart.radius, layer: 'front', z: 5 });
     const enemies = new Map<Enemy, ReturnType<typeof actor>>();
     const drops: Sprite[] = [];
+    const beads = new Map<PlasmaBead, Sprite>();
 
     return (aim: Point | null, details: boolean, combat: boolean): void => {
         veins();
@@ -111,6 +113,21 @@ export function createArenaView(arena: Arena)
             }
             view.update(details);
             if (enemy.contact.x !== enemy.x) view.sprite.sx = enemy.contact.x > enemy.x ? -1 : 1;
+        }
+
+        for (const [bead, sprite] of beads) {
+            if (arena.pickups.has(bead)) continue;
+            sprite.destroy();
+            beads.delete(bead);
+        }
+        for (const bead of arena.pickups) {
+            let sprite = beads.get(bead);
+            if (!sprite) {
+                sprite = game.spawn({ id: 'pickup', texture: 'blood', x: bead.x, y: bead.y, layer: 'world', z: 0 });
+                beads.set(bead, sprite);
+            }
+            sprite.x = bead.x;
+            sprite.y = bead.y;
         }
 
         const shots = arena.projectiles.shots;
