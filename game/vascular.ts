@@ -52,7 +52,7 @@ export function createNetwork()
 
 export type Network = ReturnType<typeof createNetwork>;
 
-export function sourceBody(arena: Arena, id: number | null): Arena['heart'] | Structure | undefined
+export function sourceBody(arena: Arena, id: number | null): Body | undefined
 {
     return id === HEART ? arena.heart : arena.network.structures.find(b => b.id === id);
 }

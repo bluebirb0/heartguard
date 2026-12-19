@@ -5,13 +5,14 @@ import type { PlasmaBead } from './pickups.js';
 import { dashBar, healthBar, rate } from './ui/healthBars.js';
 import type { Structure } from './vascular.js';
 import { createEffects } from './effects.js';
-import { createVeins } from './vein.js';
+import { createVeins, VEIN_DEPTH_OFFSET } from './vein.js';
 import { aimBlaster } from './blaster.js';
 
 const HEART_COLOR = '#ff5252';
 const GUARD_COLOR = '#66efcc';
 const ENEMY_COLOR = '#ffd179';
 const SHADOW_DEPTH = -4.5; // Above bloodstains and below the actors.
+const HEART_DEPTH_OFFSET = VEIN_DEPTH_OFFSET + 4;
 const OFFLINE = '#907c93';
 const JUNCTION_OFFLINE = '#d1a8ac';
 const SHOT_WIDTH = 23;
@@ -28,11 +29,12 @@ function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, f
     // Ground-level organs use an outline shadow directly under their silhouettes.
     const junction = key === 'junction';
     const implanted = key === 'heart' || junction;
+    const heartDepth = game.screen.height + HEART_DEPTH_OFFSET;
     const top = vertical ? art.width / 2 : art.top;
     const feet = SHADOW_DROP[key] ?? art.foot - height / 4;
     const shadow = implanted ? { texture: art.texture, tint: '#180309', alpha: 0.58 } :
         { texture: key === 'rib' ? 'rib-shadow' : 'shade' };
-    const shade = game.spawn({ id: 'shadow', ...shadow, layer: 'world', z: SHADOW_DEPTH,
+    const shade = game.spawn({ id: 'shadow', ...shadow, layer: 'world', z: key === 'heart' ? heartDepth - 1 : SHADOW_DEPTH,
         width, height, x: body.x, y: body.y + feet });
     const light = junction ? game.spawn({ id: 'vessel-light', texture: 'aura', layer: 'back',
         x: body.x, y: body.y, width: width * JUNCTION_LIGHT_SCALE, alpha: JUNCTION_LIGHT_ALPHA, visible: false }) : null;
@@ -43,7 +45,7 @@ function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, f
         sync(scale);
         if (vertical) sprite.z = body.y + top;
         if (implanted) {
-            sprite.z = 0;
+            sprite.z = junction ? 0 : heartDepth;
             sprite.width = sprite.height = art.width * scale;
             shade.width = width * scale;
             shade.height = height * scale;
