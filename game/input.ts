@@ -16,6 +16,7 @@ export function readPlayInput()
         toggleDetails: game.input.keyPressed('KeyR'),
         toggleDebug: game.input.keyPressed('KeyG'),
         market: game.input.keyPressed('KeyB'),
+        rotateBuild: game.input.keyPressed('KeyT'),
         connect: game.input.keyPressed('KeyE'),
         escape: game.input.keyPressed('Escape'),
         pause: game.input.keyPressed('KeyP'),

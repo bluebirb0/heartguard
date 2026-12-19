@@ -1,9 +1,18 @@
 import { game } from './engine.js';
 import { fill, halo, line, oval } from './art/paint.js';
+import { ARTERY_SIZE, RIB_HEIGHT, RIB_WIDTH } from './collision.js';
 
-// Only reusable lighting masks, particle ink and the technical reticle.
+// Reusable lighting masks, particle ink, reticle and temporary structure art.
 export function paintOverlays(): void
 {
+    game.paint('artery', ARTERY_SIZE, ARTERY_SIZE, g => {
+        g.fillStyle = '#d26b68';
+        g.fillRect(0, 0, ARTERY_SIZE, ARTERY_SIZE);
+    }, { res: 1 });
+    game.paint('rib', RIB_WIDTH, RIB_HEIGHT, g => {
+        g.fillStyle = '#e2d3bd';
+        g.fillRect(0, 0, RIB_WIDTH, RIB_HEIGHT);
+    }, { res: 1 });
     game.paint('aura', 340, 340, g => {
         halo(g, 170, 170, 170, '#ec21246b');
         halo(g, 170, 170, 96, '#ff502fa3');

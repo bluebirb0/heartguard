@@ -9,12 +9,13 @@ The PNGs linked below are the production originals. Each link opens the exact sh
 | Owner-supplied heart | [Static heart](../../game/assets/structures/heart.png) | The title and arena share one PNG centered on its visible bounds. The previous six-frame sheet is archived. |
 | Guard C | [Guard](../../game/assets/characters/guard.png) | Two steps facing right. The first pose doubles as idle. |
 | Enemies C | [Walks](../../game/assets/enemies/walk.png) | Rose walker on the first row, mauve profile on the second. Both face left. |
-| Vessels 1 | [Vessels](../../game/assets/structures/vessels.png) | Aortic Bulb, Artery, Rib. The market, placement preview and arena share each cell. |
+| Owner-supplied Aortic Bulb | [Aortic Bulb](../../game/assets/structures/aortic-bulb.png) | The market, placement preview, and arena share the supplied PNG. |
+| Structure placeholders | [Artery and Rib](../../game/art.ts) | A square and a rectangle, respectively. The Rib can be placed horizontally or vertically. |
 | Effects A | [Blood and accessories](../../game/assets/effects/blood.png) | Aiming attachment, plasma bead, two splatters. The bead also represents shots and flow pulses at smaller sizes. |
 | Arena | [Tissue](../../game/assets/arena/tissue.png) | Fixed backdrop with the raised beads removed |
 | Market | [Book](../../game/assets/ui/market-book.png) | Parchment underneath interactive controls |
 
-The owner supplied the static heart PNG and previously selected Vessels 1 by attaching its PNG. [Heart 2](../../game/assets/animations/heart.png), [Heart A](concepts/heart-a.png), and [Structures C](concepts/vessels-c.png) remain as references. See [checksums](SHA256SUMS) and [generation prompts](prompts.txt). Use the PNGs directly. Repeating a prompt produces different artwork.
+The owner supplied the static heart and Aortic Bulb PNGs. [Heart 2](../../game/assets/animations/heart.png), [Heart A](concepts/heart-a.png), [Vessels 1](../../game/assets/structures/vessels.png), and [Structures C](concepts/vessels-c.png) remain as references. See [checksums](SHA256SUMS) and [generation prompts](prompts.txt). Use the PNGs directly. Repeating a prompt produces different artwork.
 
 ## Visual references
 

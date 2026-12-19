@@ -17,7 +17,7 @@ Close the controlled browser with `npm run play -- stop`.
   arrows or scrollbar to scroll. Pharma and Demon are still previews.
   Choose a quantity with minus or plus, then Buy. Click once per placement.
   The whole order must be affordable. Only valid placements cost plasma.
-  Esc or B cancels the remainder. The close button also dismisses the shop.
+  While placing a Rib, press **T** or click **Rotate [T]** (`rotate-rib`) to turn it 90°. Esc or B cancels placement.
 - After 8 seconds, try an Artery at (841, 504) and press **E** within 26 px of its edge to
   supply it. An unpowered vessel gets its inlet from your previous source.
   E near a powered vessel or the heart transfers only the guard's inlet.
@@ -47,8 +47,8 @@ Close the controlled browser with `npm run play -- stop`.
   downstream. Reconnect the orphan to a live source to restore it.
 - The heart and supplied vessels heal 1 HP every 5 seconds while damaged.
   Walk and dash into the upper vessels. The entire implanted heart blocks the Guard.
-- The Rib (30 plasma, 150 HP) blocks movement and shots along its curved
-  base. It needs no supply. Enemies can attack it and resume after it falls.
+- The Rib (30 plasma, 150 HP) blocks movement and shots along its rectangular
+  footprint. It needs no supply. Enemies can attack it and resume after it falls.
 - Shots cost 0.015 plasma and deal 10 damage at 900 px/s. Each kill has
   a 15% chance of dropping a bead. Enter its 88 px range to attract it.
   Collection adds 5 plasma on contact, even if the guard dashes away mid-pull.

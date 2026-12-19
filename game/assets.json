@@ -10,7 +10,7 @@
       { "kind": "image", "key": "market-book", "url": "assets/ui/market-book.png" },
       { "kind": "image", "key": "guard", "url": "assets/characters/guard.png", "w": 777, "h": 887, "cols": 2, "rows": 1, "atlas": false },
       { "kind": "image", "key": "enemies", "url": "assets/enemies/walk.png", "w": 591, "h": 627, "cols": 2, "rows": 2, "atlas": false },
-      { "kind": "image", "key": "vessels", "url": "assets/structures/vessels.png", "w": 724, "h": 724, "cols": 3, "rows": 1, "atlas": false },
+      { "kind": "image", "key": "bulb", "url": "assets/structures/aortic-bulb.png", "atlas": false },
       { "kind": "image", "key": "blood", "url": "assets/effects/blood.png", "w": 627, "h": 627, "cols": 2, "rows": 2, "atlas": false },
       { "kind": "audio", "key": "sfx-pulse", "url": "assets/audio/pulse.wav" },
       { "kind": "audio", "key": "sfx-shot", "url": "assets/audio/shot.wav" },

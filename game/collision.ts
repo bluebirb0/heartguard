@@ -20,16 +20,31 @@ export function heartGeometry(x: number, y: number, size: number)
     return { radius: 220 * scale, parts: HEART_PARTS.map(circle) };
 }
 
-// The tips rise above ground. Only the curved root is solid at floor level.
-export const RIB_ROOT = [
-    [-34, 8], [-26, 3], [-18, 0], [-9, -3], [0, -4], [9, -3], [18, 0], [26, 3], [34, 8],
-];
-export const RIB_THICKNESS = 20;
+export const ARTERY_SIZE = 40;
+export const RIB_WIDTH = 88;
+export const RIB_HEIGHT = 22;
+type StructureKind = 'bulb' | 'artery' | 'rib';
 
-export function footprint(at: Point, radius: number, rib: boolean): Circle[]
+// Overlapping circles approximate the silhouettes for the existing circle sweeps.
+const STRUCTURE_PARTS: Record<StructureKind, Circle[]> = {
+    bulb: [
+        { x: 3, y: -2, radius: 25 }, { x: -11, y: -11, radius: 18 },
+        { x: -7, y: -30, radius: 15 }, { x: -14, y: -45, radius: 10 },
+        { x: -9, y: -55, radius: 10 },
+    ],
+    artery: [-1, 0, 1].flatMap(row => [-1, 0, 1].map(col => ({
+        x: col * ARTERY_SIZE / 4, y: row * ARTERY_SIZE / 4, radius: ARTERY_SIZE / 4,
+    }))),
+    rib: Array.from({ length: 9 }, (_, i) => ({
+        x: (i / 8 - 0.5) * (RIB_WIDTH - RIB_HEIGHT), y: 0, radius: RIB_HEIGHT / 2,
+    })),
+};
+
+export function footprint(at: Point, kind: StructureKind, vertical = false): Circle[]
 {
-    if (!rib) return [{ x: at.x, y: at.y, radius }];
-    return RIB_ROOT.map(([dx, dy]) => ({ x: at.x + dx, y: at.y + dy, radius: RIB_THICKNESS / 2 }));
+    return STRUCTURE_PARTS[kind].map(({ x, y, radius }) => ({
+        x: at.x + (vertical ? -y : x), y: at.y + (vertical ? x : y), radius,
+    }));
 }
 
 export function gapTo(parts: Circle[], at: Point, radius: number): number

@@ -15,11 +15,10 @@ const HEIGHT = ROW * VISIBLE_ROWS - 10;
 const MAX_SCROLL = Math.max(0, CATALOG.length - VISIBLE_ROWS) * ROW;
 const SCROLL_EASE = 20;
 const CARD_WIDTH = 448;
-// The portrait centres the entire silhouette, including the tips above a Rib's root.
 const PORTRAITS = {
-    bulb: { width: 118, lift: 0 },
-    artery: { width: 106, lift: 0 },
-    rib: { width: 98, lift: 20 },
+    bulb: { width: 124, lift: 24 },
+    artery: { width: 76, lift: 0 },
+    rib: { width: 98, lift: 0 },
 };
 const MAX_QUANTITY = 99;
 const INK = '#600c0e';

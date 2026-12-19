@@ -1,5 +1,6 @@
 import { game } from '../engine.js';
 import { HEART_SIZE, type Point } from '../arena.js';
+import { ARTERY_SIZE, RIB_HEIGHT, RIB_WIDTH } from '../collision.js';
 import type { Stock } from '../vascular.js';
 
 // Origin is the point in a source cell (pixels from its top left) pinned to
@@ -27,10 +28,11 @@ export const ACTORS: Record<'heart' | 'guard' | 'basic' | 'purple' | Stock['text
         animation: { fps: 5, offsets: [0, 1] } },
     purple: { texture: 'enemies', frame: 2, width: 67, origin: [324, 306], top: 18, foot: 18, shadow: [39, 11],
         animation: { fps: 4, offsets: [0, 1] } },
-    bulb: { texture: 'vessels', frame: 0, width: 84, origin: [345, 402], top: 29, foot: 29, shadow: [56, 15] },
-    artery: { texture: 'vessels', frame: 1, width: 57, origin: [339, 377], top: 22, foot: 22, shadow: [44, 13] },
-    // The base is at ground level. The tips rise above the collision footprint.
-    rib: { texture: 'vessels', frame: 2, width: 100, origin: [327, 525], top: 53, foot: 14, shadow: [88, 16] },
+    bulb: { texture: 'bulb', frame: 0, width: 110, origin: [600, 737], top: 65, foot: 22, shadow: [58, 17] },
+    artery: { texture: 'artery', frame: 0, width: ARTERY_SIZE, origin: [ARTERY_SIZE / 2, ARTERY_SIZE / 2],
+        top: ARTERY_SIZE / 2, foot: ARTERY_SIZE / 2, shadow: [ARTERY_SIZE + 4, 10] },
+    rib: { texture: 'rib', frame: 0, width: RIB_WIDTH, origin: [RIB_WIDTH / 2, RIB_HEIGHT / 2],
+        top: RIB_HEIGHT / 2, foot: RIB_HEIGHT / 2, shadow: [RIB_WIDTH + 4, RIB_HEIGHT + 4] },
 };
 
 export const BEAD: ImageSpec = { texture: 'blood', frame: 1, width: 44, origin: [313, 328] };

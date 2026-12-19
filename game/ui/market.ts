@@ -3,11 +3,13 @@ import { ACTORS, layout } from '../art/sprites.js';
 import type { Arena } from '../arena.js';
 import type { PlayInput } from '../input.js';
 import { available, CATALOG, HEART, interact, nearbyNode, plasmaLabel, placeStructure, placementError, type Stock } from '../vascular.js';
-import { RIB_ROOT, RIB_THICKNESS } from '../collision.js';
+import { footprint } from '../collision.js';
 import { createShop } from './shop.js';
 import { rate } from './healthBars.js';
 
 type Mode = 'combat' | 'market' | 'placing';
+const FOOTPRINT_SIZE = 144;
+const OUTLINE_WIDTH = 3;
 
 function hint(arena: Arena): string
 {
@@ -27,6 +29,7 @@ export function createMarket(arena: Arena)
 {
     let stock: Stock = CATALOG[0];
     let remaining = 0;
+    let vertical = false;
     let mode: Mode = 'combat';
     let message = '', until = 0;
     let waitForRelease = false;
@@ -42,41 +45,44 @@ export function createMarket(arena: Arena)
         width: 580, height: 38, layer: 'hud', z: -1, tint: '#1c0d15', alpha: 0.9, visible: false });
     let placement = layout(ACTORS[stock.texture]);
     const preview = game.spawn({ ...placement.picture, id: 'preview', layer: 'front', x: 0, y: 0, alpha: 0.76, visible: false });
-    const ring = game.graphics({ id: 'footprint', layer: 'front', width: 96, height: 96 });
+    const ring = game.graphics({ id: 'footprint', layer: 'front', width: FOOTPRINT_SIZE, height: FOOTPRINT_SIZE });
     ring.handle.visible = false;
 
     const quick = game.ui.button({ id: 'market', anchor: 'top-right', x: -152, y: 16, h: 46,
         style: 'icon', icon: 'shop', iconSize: 21, text: 'Market  [B]', tabIndex: -1, onClick: toggle });
+    const rotate = game.ui.button({ id: 'rotate-rib', anchor: 'top-right', x: -310, y: 16, h: 46,
+        style: 'icon', icon: 'restart', iconSize: 19, text: 'Rotate [T]', hidden: true, tabIndex: -1, onClick: rotateRib });
     const shop = createShop(n, (item, quantity) => {
         if (mode !== 'market' || available(n) < item.price * quantity) return;
         stock = item;
         remaining = quantity;
+        vertical = false;
         placement = layout(ACTORS[stock.texture]);
         const { texture, frame, width, height } = placement.picture;
         preview.setTexture(texture, frame);
         preview.width = width;
         preview.height = height;
-        ring.clear();
-        if (stock.texture === 'rib') {
-            ring.draw(g => {
-                g.translate(48, 48);
-                g.lineJoin = g.lineCap = 'round';
+        preview.rot = ring.handle.rot = 0;
+        const parts = footprint({ x: FOOTPRINT_SIZE / 2, y: FOOTPRINT_SIZE / 2 }, item.texture);
+        ring.clear().draw(g => {
+            g.fillStyle = '#ffffff';
+            for (const offset of [OUTLINE_WIDTH / 2, -OUTLINE_WIDTH / 2]) {
                 g.beginPath();
-                for (const [x, y] of RIB_ROOT) g.lineTo(x, y);
-                g.strokeStyle = '#ffffff';
-                g.lineWidth = RIB_THICKNESS + 3;
-                g.stroke();
+                for (const { x, y, radius } of parts) {
+                    g.moveTo(x + radius + offset, y);
+                    g.arc(x, y, radius + offset, 0, Math.PI * 2);
+                }
+                g.fill();
                 g.globalCompositeOperation = 'destination-out';
-                g.lineWidth = RIB_THICKNESS - 3;
-                g.stroke();
-            });
-        } else ring.ring(48, 48, stock.radius, 3, '#ffffff');
+            }
+        });
         change('placing');
     }, () => change('combat'));
 
     function change(next: Mode): void {
         mode = next;
         shop.show(next === 'market');
+        rotate.ui.hidden = next !== 'placing' || stock.texture !== 'rib';
         if (next !== 'placing') remaining = 0;
         quick.ui.text = next === 'combat' ? 'Market  [B]' : 'Cancel  [B]';
         quick.ui.icon = next === 'combat' ? 'shop' : 'close';
@@ -85,6 +91,11 @@ export function createMarket(arena: Arena)
     }
     function toggle(): void {
         change(mode === 'combat' ? 'market' : 'combat');
+    }
+    function rotateRib(): void {
+        if (mode !== 'placing' || stock.texture !== 'rib') return;
+        vertical = !vertical;
+        preview.rot = ring.handle.rot = vertical ? Math.PI / 2 : 0;
     }
     function notify(text: string): void {
         message = text;
@@ -97,9 +108,10 @@ export function createMarket(arena: Arena)
             input.escape = false;
             change('combat');
         } else if (input.market) toggle();
+        if (input.rotateBuild) rotateRib();
         if (!input.fire) waitForRelease = false;
-        if (mode === 'placing' && input.confirm && input.aim && !waitForRelease) {
-            if (placeStructure(arena, input.aim, stock) && --remaining === 0) {
+        if (mode === 'placing' && input.confirm && input.aim && !waitForRelease && !game.ui.hot) {
+            if (placeStructure(arena, input.aim, stock, vertical) && --remaining === 0) {
                 change('combat');
                 notify(stock.gain ? 'Placed   /   Approach and press E to connect' : 'Rib placed');
             }
@@ -120,7 +132,7 @@ export function createMarket(arena: Arena)
         let text = arena.elapsed < until ? message : hint(arena);
         if (mode === 'placing') {
             const at = input.aim;
-            const reason = at ? placementError(arena, at, stock) : 'Move pointer to arena';
+            const reason = at ? placementError(arena, at, stock, vertical) : 'Move pointer to arena';
             if (at) {
                 ring.handle.x = at.x;
                 ring.handle.y = at.y;

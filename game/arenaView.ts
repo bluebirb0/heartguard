@@ -16,21 +16,24 @@ const SHOT_WIDTH = 23;
 const HEART_SHADOW_DROP = 1.5;
 const HAND_Y = 5;
 
-function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, flow?: () => string)
+function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, flow?: () => string, vertical = false)
 {
     const art = ACTORS[key];
     const { sprite, sync } = spawnActor(id, body, art);
     const [width, height] = art.shadow;
     // A tight contact shadow follows the implanted heart's actual contour.
     const implanted = key === 'heart';
-    const feet = implanted ? HEART_SHADOW_DROP : art.foot - height / 4;
+    const top = vertical ? art.width / 2 : art.top;
+    const feet = implanted ? HEART_SHADOW_DROP : key === 'rib' ? 2 : art.foot - height / 4;
     const shadow = implanted ? { texture: art.texture, tint: '#180309', alpha: 0.58 } : { texture: 'shade' };
     const shade = game.spawn({ id: 'shadow', ...shadow, layer: 'world', z: SHADOW_DEPTH,
         width, height, x: body.x, y: body.y + feet });
-    const bar = healthBar(body, art.top, fill, id, flow);
+    const bar = healthBar(body, top, fill, id, flow);
+    if (vertical) sprite.rot = shade.rot = Math.PI / 2;
 
     function update(details: boolean, offline = false, scale = 1): void {
         sync(scale);
+        if (vertical) sprite.z = body.y + top;
         if (implanted) {
             sprite.z = 0;
             sprite.width = sprite.height = art.width * scale;
@@ -90,7 +93,7 @@ export function createArenaView(arena: Arena)
             let view = structures.get(b);
             if (!view) {
                 const flow = () => b.input ? 'IN ' + rate(b.input) + '  OUT ' + rate(b.output) + '/s' : 'OFFLINE';
-                view = actor(b, 'structure', b.stock.texture, '#ffab53', b.stock.gain ? flow : undefined);
+                view = actor(b, 'structure', b.stock.texture, '#ffab53', b.stock.gain ? flow : undefined, b.vertical);
                 structures.set(b, view);
             }
             view.update(details, b.stock.gain > 0 && b.input === 0);

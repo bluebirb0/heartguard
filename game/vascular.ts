@@ -29,6 +29,7 @@ export function plasmaLabel(network: Network): string
 export type Structure = Body & {
     id: number;
     stock: Stock;
+    vertical: boolean;
     parts: Circle[];
     source: number | null;
     input: number;
@@ -99,28 +100,27 @@ export function advanceNetwork(n: Network, dt: number): void
     for (const b of n.structures) b.hitFlash = Math.max(0, b.hitFlash - dt);
 }
 
-export function placementError(arena: Arena, at: Point, stock: Stock): string | null
+export function placementError(arena: Arena, at: Point, stock: Stock, vertical = false): string | null
 {
     if (arena.heart.hp <= 0) return 'Run ended';
     if (available(arena.network) < stock.price) return 'Not enough plasma';
-    const { x, y } = at;
-    const r = stock.radius;
-    if (x < r || x > arena.width - r || y < r || y > arena.height - r) return 'Outside arena';
-    const parts = footprint(at, r, stock.texture === 'rib');
+    const parts = footprint(at, stock.texture, vertical);
+    if (parts.some(({ x, y, radius }) => x < radius || x > arena.width - radius ||
+        y < radius || y > arena.height - radius)) return 'Outside arena';
     const overlaps = (b: Circle) => gapTo(parts, b, b.radius) < 0;
     if (arena.heart.parts.some(overlaps) || overlaps(arena.player) ||
         arena.enemies.some(overlaps) || arena.network.structures.some(b => b.parts.some(overlaps))) return 'Space occupied';
     return null;
 }
 
-export function placeStructure(arena: Arena, at: Point, stock: Stock): boolean
+export function placeStructure(arena: Arena, at: Point, stock: Stock, vertical = false): boolean
 {
-    if (placementError(arena, at, stock)) return false;
+    if (placementError(arena, at, stock, vertical)) return false;
     const n = arena.network;
     if (!n.infinitePlasma) n.balance = Math.max(0, n.balance - stock.price);
     n.structures.push({
         id: n.nextId++, stock, x: at.x, y: at.y, radius: stock.radius, hp: stock.hp, maxHp: stock.hp,
-        hitFlash: 0, source: null, input: 0, output: 0, parts: footprint(at, stock.radius, stock.texture === 'rib'),
+        hitFlash: 0, source: null, input: 0, output: 0, vertical, parts: footprint(at, stock.texture, vertical),
     });
     return true;
 }
