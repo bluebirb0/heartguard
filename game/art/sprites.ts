@@ -1,6 +1,6 @@
 import { game } from '../engine.js';
 import { HEART_SIZE, type Point } from '../arena.js';
-import { JUNCTION_WIDTH, RIB_ORIGIN, RIB_SHADOW, RIB_WIDTH } from '../collision.js';
+import { RIB_ORIGIN, RIB_SHADOW, RIB_WIDTH } from '../collision.js';
 import { BLASTER_GRIP, BLASTER_WIDTH } from '../blaster.js';
 import type { Stock } from '../vascular.js';
 
@@ -20,6 +20,8 @@ type ActorArt = ImageSpec & {
     animation?: { fps: number; offsets: number[] };
 };
 
+const JUNCTION_ART_WIDTH = 49;
+
 export const ACTORS: Record<'heart' | 'guard' | 'basic' | 'purple' | Stock['texture'], ActorArt> = {
     heart: { texture: 'heart', frame: 0, width: HEART_SIZE, origin: [256.5, 251.5],
         top: HEART_SIZE * 212 / 512, foot: HEART_SIZE * 212 / 512, shadow: [HEART_SIZE * 1.06, HEART_SIZE * 1.06] },
@@ -30,8 +32,8 @@ export const ACTORS: Record<'heart' | 'guard' | 'basic' | 'purple' | Stock['text
     purple: { texture: 'enemies', frame: 2, width: 67, origin: [324, 306], top: 18, foot: 18, shadow: [39, 11],
         animation: { fps: 4, offsets: [0, 1] } },
     bulb: { texture: 'bulb', frame: 0, width: 110, origin: [600, 737], top: 65, foot: 22, shadow: [58, 17] },
-    junction: { texture: 'junction', frame: 0, width: JUNCTION_WIDTH, origin: [258, 253],
-        top: 24, foot: 24, shadow: [JUNCTION_WIDTH * 1.06, JUNCTION_WIDTH * 1.06] },
+    junction: { texture: 'junction', frame: 0, width: JUNCTION_ART_WIDTH, origin: [235.5, 230.5],
+        top: 24, foot: 24, shadow: [JUNCTION_ART_WIDTH * 1.06, JUNCTION_ART_WIDTH * 1.06] },
     rib: { texture: 'rib', frame: 0, width: RIB_WIDTH, origin: RIB_ORIGIN, top: 53, foot: 13, shadow: RIB_SHADOW },
 };
 
