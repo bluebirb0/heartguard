@@ -6,6 +6,7 @@ import { dashBar, healthBar, rate } from './ui/healthBars.js';
 import type { Structure } from './vascular.js';
 import { createEffects } from './effects.js';
 import { createVeins } from './vein.js';
+import { aimBlaster } from './blaster.js';
 
 const HEART_COLOR = '#ff5252';
 const GUARD_COLOR = '#66efcc';
@@ -14,7 +15,7 @@ const SHADOW_DEPTH = -4.5; // Above bloodstains and below vein links.
 const OFFLINE = '#907c93';
 const SHOT_WIDTH = 23;
 const HEART_SHADOW_DROP = 1.5;
-const HAND_Y = 5;
+const BLASTER_DEPTH_OFFSET = 1;
 
 function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, flow?: () => string, vertical = false)
 {
@@ -103,18 +104,17 @@ export function createArenaView(arena: Arena)
             sight.x = aim.x;
             sight.y = aim.y;
         }
-        const angle = Math.atan2(sight.y - player.y, sight.x - player.x);
-        const cos = Math.cos(angle), sin = Math.sin(angle);
-        guard.sprite.sx = cos < 0 ? -1 : 1;
+        const { angle, facing, fromGrip } = aimBlaster(player, sight);
+        guard.sprite.sx = facing;
         guard.sprite.play(dx || dy ? 'cycle' : 'idle');
         guard.update(details, network.playerSource === null);
-        // Rotate around the grip and tuck it behind the helmet when aiming up.
+        const gun = fromGrip(grip.dx, grip.dy);
         blaster.tint = guard.sprite.tint;
-        blaster.z = guard.sprite.z + (sin < -0.55 ? -0.1 : 0.1);
+        blaster.z = guard.sprite.z + BLASTER_DEPTH_OFFSET;
         blaster.rot = angle;
-        blaster.sy = guard.sprite.sx;
-        blaster.x = player.x + cos * grip.dx - sin * grip.dy * blaster.sy;
-        blaster.y = player.y + HAND_Y + sin * grip.dx + cos * grip.dy * blaster.sy;
+        blaster.sy = facing;
+        blaster.x = gun.x;
+        blaster.y = gun.y;
 
         for (const [enemy, view] of enemies) {
             if (enemy.hp > 0) continue;

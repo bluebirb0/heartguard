@@ -29,8 +29,6 @@ type StructureKind = 'bulb' | 'artery' | 'rib';
 const STRUCTURE_PARTS: Record<StructureKind, Circle[]> = {
     bulb: [
         { x: 3, y: -2, radius: 25 }, { x: -11, y: -11, radius: 18 },
-        { x: -7, y: -30, radius: 15 }, { x: -14, y: -45, radius: 10 },
-        { x: -9, y: -55, radius: 10 },
     ],
     artery: [-1, 0, 1].flatMap(row => [-1, 0, 1].map(col => ({
         x: col * ARTERY_SIZE / 4, y: row * ARTERY_SIZE / 4, radius: ARTERY_SIZE / 4,

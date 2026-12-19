@@ -1,6 +1,7 @@
 import { game } from '../engine.js';
 import { HEART_SIZE, type Point } from '../arena.js';
 import { ARTERY_SIZE, RIB_HEIGHT, RIB_WIDTH } from '../collision.js';
+import { BLASTER_GRIP, BLASTER_WIDTH } from '../blaster.js';
 import type { Stock } from '../vascular.js';
 
 // Origin is the point in a source cell (pixels from its top left) pinned to
@@ -36,7 +37,7 @@ export const ACTORS: Record<'heart' | 'guard' | 'basic' | 'purple' | Stock['text
 };
 
 export const BEAD: ImageSpec = { texture: 'blood', frame: 1, width: 44, origin: [313, 328] };
-export const BLASTER: ImageSpec = { texture: 'blood', frame: 0, width: 35, origin: [93, 326] };
+export const BLASTER: ImageSpec = { texture: 'blood', frame: 0, width: BLASTER_WIDTH, origin: BLASTER_GRIP };
 export const STAINS: ImageSpec[] = [
     { texture: 'blood', frame: 2, width: 102, origin: [312, 304] },
     { texture: 'blood', frame: 3, width: 96, origin: [308, 317] },

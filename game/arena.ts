@@ -1,6 +1,7 @@
 import { chips } from '@phaser-ae/actors';
 import { createProjectiles } from '@phaser-ae/projectile-patterns';
-import { contactPoint, heartGeometry, slidePlayer } from './collision.js';
+import { contactPoint, heartGeometry, slidePlayer, sweep } from './collision.js';
+import { aimBlaster } from './blaster.js';
 import { attractPlasma, dropPlasma, type PlasmaBead } from './pickups.js';
 import { selectTarget } from './targeting.js';
 import { HEART, advanceNetwork, createNetwork, removeStructure } from './vascular.js';
@@ -182,9 +183,13 @@ function shoot(arena: Arena, aim: Point): void
     const { network } = arena;
     if (network.playerSource === null || network.playerRate <= 0) return;
     if (!network.infinitePlasma && network.balance < SHOT_COST) return;
-    const { x, y } = arena.player;
-    if (aim.x === x && aim.y === y) return;
-    arena.projectiles.emit(BLOOD_SHOT, { x, y }, chips.aimAt(arena.player, aim), 'player', SHOT_DAMAGE);
+    const { grip, angle, muzzle } = aimBlaster(arena.player, aim);
+    if (aim.x === grip.x && aim.y === grip.y) return;
+    // Cover between the grip and muzzle still blocks a point-blank shot.
+    const solids = arena.heart.parts.concat(network.structures.flatMap(b => b.parts));
+    const hit = sweep(grip, BLOOD_SHOT.radius, muzzle, solids);
+    if (hit.blocker) arena.impacts.push({ x: hit.x, y: hit.y, kind: 'structure' });
+    else arena.projectiles.emit(BLOOD_SHOT, muzzle, angle, 'player', SHOT_DAMAGE);
     if (!network.infinitePlasma) network.balance -= SHOT_COST;
     arena.shots++;
     arena.events.add('shot');
