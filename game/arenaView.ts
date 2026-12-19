@@ -8,6 +8,7 @@ import { createVeins } from './vein.js';
 const HEART_COLOR = '#ff5252';
 const GUARD_COLOR = '#66efcc';
 const ENEMY_COLOR = '#ffd179';
+const SHADOW_DEPTH = -4.5; // Above bloodstains and below vein links.
 
 function actor(body: Body, id: string, texture: string, fill: string, fps: number, flow?: () => string)
 {
@@ -19,7 +20,7 @@ function actor(body: Body, id: string, texture: string, fill: string, fps: numbe
         } : undefined,
         play: fps ? 'cycle' : undefined,
     });
-    const shade = game.spawn({ id: 'shadow', texture: 'shade', layer: 'world', z: -2,
+    const shade = game.spawn({ id: 'shadow', texture: 'shade', layer: 'world', z: SHADOW_DEPTH,
         width: size, height: size * 0.3, x: body.x, y: body.y + body.radius * 0.8 });
     const bar = healthBar(body, fill, flow, id);
 
