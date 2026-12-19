@@ -1,6 +1,7 @@
 import { game, type Sprite } from './engine.js';
 import type { Arena, Point } from './arena.js';
 import { sourceBody } from './vascular.js';
+import { BEAD, layout } from './art/sprites.js';
 
 const SAG = 62;
 type Brush = OffscreenCanvasRenderingContext2D;
@@ -11,7 +12,7 @@ function curve(g: Brush, x: number, y: number, cx: number, cy: number, endX: num
     g.beginPath();
     g.moveTo(x, y);
     g.quadraticCurveTo(cx, cy, endX, endY);
-    for (const [size, color] of [[10, '#520b18'], [7, '#aa1b22'], [4, '#e43229'], [1.5, '#ff7151']] as const) {
+    for (const [size, color] of [[10, '#751517'], [7, '#aa1b22'], [4, '#d33228'], [1.5, '#ec503d']] as const) {
         g.lineWidth = size;
         g.strokeStyle = color;
         g.stroke();
@@ -40,6 +41,7 @@ export function createVeins(arena: Arena)
     const tether = game.graphics({ id: 'vein', layer: 'world', width: span, height: SAG * 2 + 16 });
     tether.handle.z = -3;
     const pulses: Sprite[] = [];
+    const pulseArt = layout(BEAD, 22);
     let revision = -1;
     let lastX = NaN, lastY = NaN;
 
@@ -81,12 +83,11 @@ export function createVeins(arena: Arena)
 
         let used = 0;
         function pulse(a: Point, b: Point): void {
-            const dot = pulses[used] ??= game.spawn({ id: 'flow', layer: 'world', z: -2.5,
-                texture: 'blood', scale: 0.95, x: a.x, y: a.y });
+            const dot = pulses[used] ??= game.spawn({ ...pulseArt.picture, id: 'flow', layer: 'world', z: -2.5, x: a.x, y: a.y });
             const t = (arena.elapsed * 0.74 + used * 0.37) % 1;
             const offset = bend(a, b);
-            dot.x = a.x + t * (b.x - a.x) + 2 * t * (1 - t) * offset.x;
-            dot.y = a.y + t * (b.y - a.y) + 2 * t * (1 - t) * offset.y;
+            dot.x = a.x + t * (b.x - a.x) + 2 * t * (1 - t) * offset.x + pulseArt.dx;
+            dot.y = a.y + t * (b.y - a.y) + 2 * t * (1 - t) * offset.y + pulseArt.dy;
             used++;
         }
         if (source) pulse(source, player);

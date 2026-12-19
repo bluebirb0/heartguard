@@ -1,5 +1,6 @@
 import { game, type Sprite } from './engine.js';
 import type { Arena, Body, Enemy, Point } from './arena.js';
+import { ACTORS, BEAD, BLASTER, layout, spawnActor } from './art/sprites.js';
 import type { PlasmaBead } from './pickups.js';
 import { dashBar, healthBar, rate } from './ui/healthBars.js';
 import type { Structure } from './vascular.js';
@@ -10,29 +11,36 @@ const HEART_COLOR = '#ff5252';
 const GUARD_COLOR = '#66efcc';
 const ENEMY_COLOR = '#ffd179';
 const SHADOW_DEPTH = -4.5; // Above bloodstains and below vein links.
+const OFFLINE = '#907c93';
+const SHOT_WIDTH = 23;
+const HEART_SHADOW_DROP = 1.5;
+const HAND_Y = 5;
 
-function actor(body: Body, id: string, texture: string, fill: string, fps: number, flow?: () => string)
+function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, flow?: () => string)
 {
-    const size = body.radius * 2;
-    const sprite = game.spawn({ id, texture, x: body.x, y: body.y, width: size, height: size, layer: 'world',
-        anims: fps ? {
-            cycle: { strip: texture, fps },
-            idle: { frames: [game.assets.frames(texture)], fps: 1, hold: true },
-        } : undefined,
-        play: fps ? 'cycle' : undefined,
-    });
-    const shade = game.spawn({ id: 'shadow', texture: 'shade', layer: 'world', z: SHADOW_DEPTH,
-        width: size, height: size * 0.3, x: body.x, y: body.y + body.radius * 0.8 });
-    const bar = healthBar(body, fill, flow, id);
+    const art = ACTORS[key];
+    const { sprite, sync } = spawnActor(id, body, art);
+    const [width, height] = art.shadow;
+    // A tight contact shadow follows the implanted heart's actual contour.
+    const implanted = key === 'heart';
+    const feet = implanted ? HEART_SHADOW_DROP : art.foot - height / 4;
+    const shadow = implanted ? { texture: art.texture, tint: '#180309', alpha: 0.58 } : { texture: 'shade' };
+    const shade = game.spawn({ id: 'shadow', ...shadow, layer: 'world', z: SHADOW_DEPTH,
+        width, height, x: body.x, y: body.y + feet });
+    const bar = healthBar(body, art.top, fill, id, flow);
 
-    function update(details: boolean): void {
-        sprite.x = shade.x = body.x;
-        sprite.y = body.y;
-        // All actors sort on their feet, independent of their spawn order.
-        sprite.z = body.y + body.radius;
-        shade.y = body.y + body.radius * 0.8;
-        sprite.tint = body.hitFlash > 0 ? '#ff6060' : '#ffffff';
-        bar.update(details);
+    function update(details: boolean, offline = false, scale = 1): void {
+        sync(scale);
+        if (implanted) {
+            sprite.z = 0;
+            sprite.width = sprite.height = art.width * scale;
+            shade.width = width * scale;
+            shade.height = height * scale;
+        }
+        shade.x = implanted ? sprite.x : body.x;
+        shade.y = (implanted ? sprite.y : body.y) + feet * scale;
+        sprite.tint = body.hitFlash > 0 ? '#ff6060' : offline ? OFFLINE : '#ffffff';
+        bar.update(details, scale);
     }
     function destroy(): void {
         bar.destroy();
@@ -47,28 +55,32 @@ export function createArenaView(arena: Arena)
     const { player, heart, network } = arena;
     const veins = createVeins(arena);
     const aura = game.spawn({ id: 'glow', texture: 'aura', x: heart.x, y: heart.y, layer: 'back' });
-    const core = actor(heart, 'heart', 'heart', HEART_COLOR, 10, () => 'OUT ' + rate(network.heartRate) + '/s');
-    const guard = actor(player, 'player', 'guard', GUARD_COLOR, 14,
+    const core = actor(heart, 'heart', 'heart', HEART_COLOR, () => 'OUT ' + rate(network.heartRate) + '/s');
+    const guard = actor(player, 'player', 'guard', GUARD_COLOR,
         () => network.playerSource === null ? 'OFFLINE' : 'IN ' + rate(network.playerRate) + '/s');
-    const cooldown = dashBar(arena);
+    const cooldown = dashBar(arena, ACTORS.guard.top);
     const effects = createEffects(arena);
     const structures = new Map<Structure, ReturnType<typeof actor>>();
-    const blaster = game.spawn({ id: 'blaster', texture: 'blaster', x: player.x, y: player.y, layer: 'world', z: 3 });
-    const sight = game.spawn({ id: 'cursor', texture: 'sight', x: heart.x, y: heart.y - 2 * heart.radius, layer: 'front', z: 5 });
+    const grip = layout(BLASTER);
+    const blaster = game.spawn({ ...grip.picture, id: 'blaster', x: player.x, y: player.y, layer: 'world', z: 3 });
+    const sight = game.spawn({ id: 'cursor', texture: 'sight', x: heart.x, y: heart.y - ACTORS.heart.top * 2, layer: 'front', z: 5 });
     const enemies = new Map<Enemy, ReturnType<typeof actor>>();
-    const drops: Sprite[] = [];
+    const shots: Sprite[] = [];
     const beads = new Map<PlasmaBead, Sprite>();
+    const pickup = layout(BEAD);
+    const shot = layout(BEAD, SHOT_WIDTH);
+    let lastX = player.x, lastY = player.y;
 
     return (aim: Point | null, details: boolean, combat: boolean): void => {
         veins();
         sight.visible = combat;
         cooldown();
-        core.update(details);
-        const dx = player.x - guard.sprite.x, dy = player.y - guard.sprite.y;
+        core.update(details, false, arena.debug.heartScale);
+        // Visual pivots and changes of facing must never count as movement.
+        const dx = player.x - lastX, dy = player.y - lastY;
+        lastX = player.x;
+        lastY = player.y;
         effects.step(dx, dy);
-        guard.update(details);
-        guard.sprite.play(dx || dy ? 'cycle' : 'idle');
-        blaster.tint = guard.sprite.tint = network.playerSource === null ? '#907c93' : '#ffffff';
         for (const [b, view] of structures) {
             if (b.hp > 0) continue;
             view.destroy();
@@ -77,26 +89,29 @@ export function createArenaView(arena: Arena)
         for (const b of network.structures) {
             let view = structures.get(b);
             if (!view) {
-                view = actor(b, 'structure', b.stock.texture, '#ffab53', 0, () => b.input ?
-                    'IN ' + rate(b.input) + '  OUT ' + rate(b.output) + '/s' : 'OFFLINE');
+                const flow = () => b.input ? 'IN ' + rate(b.input) + '  OUT ' + rate(b.output) + '/s' : 'OFFLINE';
+                view = actor(b, 'structure', b.stock.texture, '#ffab53', b.stock.gain ? flow : undefined);
                 structures.set(b, view);
             }
-            view.sprite.setFrame(b.input > 0 ? 1 : 0);
-            view.update(details);
+            view.update(details, b.stock.gain > 0 && b.input === 0);
         }
-        aura.alpha = heart.hitFlash > 0 ? 1 : 0.68 + 0.15 * Math.cos(arena.elapsed * 7);
+        aura.alpha = heart.hitFlash > 0 ? 1 : 0.68;
         if (aim) {
             sight.x = aim.x;
             sight.y = aim.y;
         }
         const angle = Math.atan2(sight.y - player.y, sight.x - player.x);
-        guard.sprite.sx = Math.cos(angle) < 0 ? -1 : 1;
-        // Tuck the grip behind the helmet when aiming up.
-        blaster.z = guard.sprite.z + (Math.sin(angle) < -0.55 ? -0.1 : 0.1);
+        const cos = Math.cos(angle), sin = Math.sin(angle);
+        guard.sprite.sx = cos < 0 ? -1 : 1;
+        guard.sprite.play(dx || dy ? 'cycle' : 'idle');
+        guard.update(details, network.playerSource === null);
+        // Rotate around the grip and tuck it behind the helmet when aiming up.
+        blaster.tint = guard.sprite.tint;
+        blaster.z = guard.sprite.z + (sin < -0.55 ? -0.1 : 0.1);
         blaster.rot = angle;
         blaster.sy = guard.sprite.sx;
-        blaster.x = player.x + Math.cos(angle) * 13;
-        blaster.y = player.y + Math.sin(angle) * 13 + 5;
+        blaster.x = player.x + cos * grip.dx - sin * grip.dy * blaster.sy;
+        blaster.y = player.y + HAND_Y + sin * grip.dx + cos * grip.dy * blaster.sy;
 
         for (const [enemy, view] of enemies) {
             if (enemy.hp > 0) continue;
@@ -107,12 +122,12 @@ export function createArenaView(arena: Arena)
         for (const enemy of arena.enemies) {
             let view = enemies.get(enemy);
             if (!view) {
-                const purple = enemy.variant === 'purple';
-                view = actor(enemy, 'enemy', purple ? 'purple' : 'germ', ENEMY_COLOR, purple ? 8 : 11);
+                view = actor(enemy, 'enemy', enemy.variant, ENEMY_COLOR);
                 enemies.set(enemy, view);
             }
+            view.sprite.play(enemy.vx || enemy.vy ? 'cycle' : 'idle');
+            if (enemy.vx) view.sprite.sx = enemy.vx > 0 ? -1 : 1;
             view.update(details);
-            if (enemy.contact.x !== enemy.x) view.sprite.sx = enemy.contact.x > enemy.x ? -1 : 1;
         }
 
         for (const [bead, sprite] of beads) {
@@ -123,19 +138,17 @@ export function createArenaView(arena: Arena)
         for (const bead of arena.pickups) {
             let sprite = beads.get(bead);
             if (!sprite) {
-                sprite = game.spawn({ id: 'pickup', texture: 'blood', x: bead.x, y: bead.y, layer: 'world', z: 0 });
+                sprite = game.spawn({ ...pickup.picture, id: 'pickup', x: bead.x, y: bead.y, layer: 'world', z: 0 });
                 beads.set(bead, sprite);
             }
-            sprite.x = bead.x;
-            sprite.y = bead.y;
+            sprite.x = bead.x + pickup.dx;
+            sprite.y = bead.y + pickup.dy;
         }
-
-        const shots = arena.projectiles.shots;
-        while (drops.length > shots.length) drops.pop()?.destroy();
-        shots.forEach(({ x, y }, i) => {
-            const drop = drops[i] ??= game.spawn({ id: 'shot', texture: 'blood', x, y, layer: 'world', z: arena.height + 64 });
-            drop.x = x;
-            drop.y = y;
+        while (shots.length > arena.projectiles.shots.length) shots.pop()?.destroy();
+        arena.projectiles.shots.forEach(({ x, y }, i) => {
+            const drop = shots[i] ??= game.spawn({ ...shot.picture, id: 'shot', x, y, layer: 'world', z: arena.height + 64 });
+            drop.x = x + shot.dx;
+            drop.y = y + shot.dy;
         });
     };
 }

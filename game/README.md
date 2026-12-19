@@ -7,11 +7,23 @@ list it in the manifest and bake again: its page appears in `docs/`.
 The game pauses while its page is hidden (the manifest's `backgroundPolicy`); set it to `continue` for one that
 should keep running.
 
+## Art review
+
+Follow the [art direction and approval record](../design/art/README.md).
+Present at least two actual PNG options in a single labeled comparison before
+integrating significant changes that require new artwork. An exact replacement
+PNG supplied by the owner is already selected. Copy the approved bytes locally
+and verify their SHA-256 checksums. See [project instructions](../AGENTS.md#your-own-files).
+
 ## What is here
 
-- `art.ts` paints the game's pictures by name (`game.paint`, `game.pixels`), once, before the first scene. A
-  sprite shows one with `texture: 'name'`, at its size.
-- `main.ts` paints the art, loads the `title` pack under the loading screen, registers the scenes and starts the title, then
+- `audio.ts` mixes [local sound effects](../design/audio/README.md). The heartbeat
+  runs on the simulation clock. The sound button in play and pause mutes the mix.
+- `assets/` contains the approved PNGs. `art/sprites.ts` defines the animation
+  clips, visual sizes and anchors. It reads the native proportions from the
+  loaded frames. Collision lives in the simulation. `art.ts` prepares shared
+  lighting masks, particle ink and the reticle.
+- `main.ts` loads the `title` pack under the loading screen, registers the scenes and starts the title, then
   loads the `game` pack quietly while the title is up. The loading screen is a bar and the percentage on the game's
   background colour (`screen.background`). The game is ready (`game.ready`) once all of that has landed and the
   loading screen has gone; debug controls run before then wait for it.
@@ -28,9 +40,8 @@ should keep running.
   load in one go can split `game` into packs of its own, like `level-1` and `level-2`, and load each one before
   the level that uses it: `await game.assets.load(assets, { pack: 'level-2' })`. A pack only loads once, so asking
   for it again just waits for it.
-- A `sprite` item gives a `file` without its size, and loads at the pack's `spriteSize`. Set that to 128 to
-  load every sprite smaller, or give one sprite its own `size`. Pick the smallest that stays sharp at the size
-  the sprite is drawn.
+- Register sheets as `image` entries with `w`, `h`, `cols` and `rows` for the
+  frame grid. List each shipped URL in the manifest's `assets` array as well.
 - `input.ts` samples movement, aim, fire, dash, market, tether, detail and pause actions. `arena.ts` owns combat and movement.
   `arenaView.ts` presents the resulting state. See [NOTES.md](NOTES.md).
 - `debug.ts` holds the game's debug controls (`game.cheats.add`), added at boot by `main.ts`: a jump to any

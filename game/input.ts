@@ -7,12 +7,14 @@ export function readPlayInput()
     const pointer = first?.id === -1 ? game.input.pointers.find(p => p.id !== -1) : first;
     const primary = pointer?.button === 0;
     return {
+        pointer,
         move: game.controls.axis('move'),
         aim: pointer ? game.camera.toWorld(pointer.x, pointer.y) : null,
         fire: primary && (pointer.down || pointer.pressed),
         confirm: primary && pointer.pressed,
         dash: game.input.keyPressed('Space'),
         toggleDetails: game.input.keyPressed('KeyR'),
+        toggleDebug: game.input.keyPressed('KeyG'),
         market: game.input.keyPressed('KeyB'),
         connect: game.input.keyPressed('KeyE'),
         escape: game.input.keyPressed('Escape'),

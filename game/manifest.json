@@ -8,6 +8,28 @@
   },
   "seed": 69062,
   "backgroundPolicy": "pause",
+  "assets": [
+    "assets/arena/tissue.png",
+    "assets/structures/heart.png",
+    "assets/ui/market-book.png",
+    "assets/characters/guard.png",
+    "assets/enemies/walk.png",
+    "assets/structures/vessels.png",
+    "assets/effects/blood.png",
+    "assets/audio/pulse.wav",
+    "assets/audio/shot.wav",
+    "assets/audio/shot2.wav",
+    "assets/audio/impact.wav",
+    "assets/audio/death.wav",
+    "assets/audio/death2.wav",
+    "assets/audio/hit.wav",
+    "assets/audio/connect.wav",
+    "assets/audio/dash.wav",
+    "assets/audio/pickup.wav",
+    "assets/audio/click.wav",
+    "assets/audio/place.wav",
+    "assets/audio/flow.wav"
+  ],
   "packs": [
     {
       "id": "core-2d"

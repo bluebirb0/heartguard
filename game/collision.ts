@@ -1,33 +1,48 @@
 import type { Arena, Point } from './arena.js';
 
-type Circle = Point & { radius: number };
+export type Circle = Point & { radius: number };
 
 const MAX_SLIDES = 4;
 const TANGENT_EPSILON = 1e-8;
-// Offsets from the 112px heart's center. The muscle, base and vessels share a
-// stationary outline so its pulse never pushes a resting guard out of position.
+// Measured in the static heart's 512 px source, relative to the visible center.
+// The entire silhouette blocks movement, placement and shots.
 const HEART_PARTS = [
-    [-2, 10, 44], [-27, 2, 25], [-29, 22, 21], [23, 22, 22],
-    [-3, -24, 24], [-35, -32, 10], [-20, -42, 11], [-2, -42, 13],
-    [14, -37, 11], [35, -19, 13], [39, -7, 12],
+    [0, 48, 164], [-67, 39, 133], [68, 39, 133],
+    [-137, -10, 82], [137, -10, 82],
+    [-82, -127, 64], [-105, -84, 72], [65, -125, 87], [110, -97, 72],
+    [-20, -82, 62],
 ];
 
-export function heartParts(x: number, y: number): Circle[]
+export function heartGeometry(x: number, y: number, size: number)
 {
-    return HEART_PARTS.map(([dx, dy, radius]) => ({ x: x + dx, y: y + dy, radius }));
+    const scale = size / 512;
+    const circle = ([dx, dy, r]: number[]) => ({ x: x + dx * scale, y: y + dy * scale, radius: r * scale });
+    return { radius: 220 * scale, parts: HEART_PARTS.map(circle) };
 }
 
-export function heartGap(heart: Arena['heart'], at: Point, radius: number): number
+// The tips rise above ground. Only the curved root is solid at floor level.
+export const RIB_ROOT = [
+    [-34, 8], [-26, 3], [-18, 0], [-9, -3], [0, -4], [9, -3], [18, 0], [26, 3], [34, 8],
+];
+export const RIB_THICKNESS = 20;
+
+export function footprint(at: Point, radius: number, rib: boolean): Circle[]
+{
+    if (!rib) return [{ x: at.x, y: at.y, radius }];
+    return RIB_ROOT.map(([dx, dy]) => ({ x: at.x + dx, y: at.y + dy, radius: RIB_THICKNESS / 2 }));
+}
+
+export function gapTo(parts: Circle[], at: Point, radius: number): number
 {
     let gap = Infinity;
-    for (const part of heart.parts) {
+    for (const part of parts) {
         gap = Math.min(gap, Math.hypot(part.x - at.x, part.y - at.y) - part.radius - radius);
     }
     return gap;
 }
 
 /** Stop at the first intersection along a whole movement, even during a dash. */
-function sweep(from: Point, radius: number, to: Point, solids: Circle[])
+export function sweep(from: Point, radius: number, to: Point, solids: Circle[])
 {
     const dx = to.x - from.x, dy = to.y - from.y;
     const lengthSq = dx * dx + dy * dy;
@@ -58,7 +73,7 @@ export function contactPoint(from: Point, radius: number, target: Circle & { par
 export function slidePlayer({ player, heart, network, width, height }: Arena, direction: Point, distance: number): void
 {
     if (!direction.x && !direction.y) return;
-    const solids = heart.parts.concat(network.structures);
+    const solids = heart.parts.concat(network.structures.flatMap(b => b.parts));
     const r = player.radius;
     const end = { x: player.x + direction.x * distance, y: player.y + direction.y * distance };
     for (let i = 0; i < MAX_SLIDES; i++) {

@@ -15,7 +15,7 @@ export function dropPlasma(arena: Arena, { x, y }: Point): void
     if (arena.random() < DROP_CHANCE) arena.pickups.add({ x, y, speed: 0 });
 }
 
-export function attractPlasma({ pickups, player, network }: Arena, dt: number): void
+export function attractPlasma({ pickups, player, network, events }: Arena, dt: number): void
 {
     for (const bead of pickups) {
         const dx = player.x - bead.x, dy = player.y - bead.y;
@@ -26,6 +26,7 @@ export function attractPlasma({ pickups, player, network }: Arena, dt: number): 
         const travel = bead.speed * dt;
         if (distance <= CONTACT_RADIUS + travel) {
             network.balance += PLASMA_PER_BEAD;
+            events.add('pickup');
             pickups.delete(bead);
         } else {
             bead.x += dx * travel / distance;

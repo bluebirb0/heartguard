@@ -1,4 +1,12 @@
 import { game } from './engine.js';
+import type { Arena } from './arena.js';
+import { MAGNET_RADIUS } from './pickups.js';
+
+let active: Arena | null = null;
+export function setDebugArena(arena: Arena | null): void
+{
+    active = arena;
+}
 
 /**
  * The game's debug controls: the ways into it that playing would take minutes to reach (docs/make-a-2d-game.md and docs/00-kernel.md, Debug
@@ -14,6 +22,17 @@ import { game } from './engine.js';
  */
 export function addDebugControls(): void
 {
+    game.cheats.add({
+        name: 'bead',
+        does: 'Put a plasma bead just outside the magnet radius in a live run',
+        run: () => {
+            if (!active) return 'Start a run first';
+            const { x, y } = active.player;
+            const dx = MAGNET_RADIUS + 48;
+            active.pickups.add({ x: x + (x + dx < active.width - 8 ? dx : -dx), y, speed: 0 });
+            return 'Plasma bead placed';
+        },
+    });
     game.cheats.add({
         name: 'screen',
         does: 'Go straight to a screen: title, play or gameover',

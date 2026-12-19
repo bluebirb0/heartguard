@@ -1,4 +1,4 @@
-// Canvas primitives shared by the one-time atlas paintings.
+// Canvas primitives for interface decoration, masks and particle effects.
 export type Brush = OffscreenCanvasRenderingContext2D;
 type Ink = string | CanvasGradient;
 
@@ -28,12 +28,6 @@ export function fill(g: Brush, path: string, color: Ink): void
 {
     g.fillStyle = color;
     g.fill(new Path2D(path));
-}
-
-export function shape(g: Brush, path: string, color: Ink, edge = '#360b18', width = 2): void
-{
-    fill(g, path, color);
-    line(g, path, edge, width);
 }
 
 export function halo(g: Brush, x: number, y: number, r: number, color: string): void

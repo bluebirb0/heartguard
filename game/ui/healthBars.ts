@@ -17,19 +17,19 @@ function meter(width: number, height: number, fill: string, max: number)
     });
 }
 
-export function dashBar(arena: Arena)
+export function dashBar(arena: Arena, top: number)
 {
     const bar = meter(46, 5, '#62bfff', DASH_COOLDOWN);
     bar.visible = true;
     return () => {
         bar.x = arena.player.x;
-        bar.y = arena.player.y - arena.player.radius - 6;
+        bar.y = arena.player.y - top - 6;
         bar.value = DASH_COOLDOWN - arena.dashCooldown;
     };
 }
 
 /** Keep the group fixed to its owner. The camera clips it at the arena edge. */
-export function healthBar(body: Body, fill: string, flow?: () => string, owner = '')
+export function healthBar(body: Body, top: number, fill: string, owner: string, flow?: () => string)
 {
     const width = owner === 'heart' ? 126 : flow ? 76 : 38;
     const height = flow ? 8 : 6;
@@ -38,8 +38,8 @@ export function healthBar(body: Body, fill: string, flow?: () => string, owner =
     const backing = flow && game.spawn({ texture: 'white', id: 'rate', layer: 'front', z: 1,
         x: 0, y: 0, height: 19, tint: INK, alpha: 0.95 });
 
-    function update(details: boolean): void {
-        const bottom = body.y - body.radius - (owner === 'player' ? 11 : 7);
+    function update(details: boolean, scale = 1): void {
+        const bottom = body.y - top * scale - (owner === 'player' ? 11 : 7);
         bar.x = body.x;
         bar.y = bottom - height / 2;
         bar.value = body.hp;

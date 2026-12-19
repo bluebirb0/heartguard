@@ -1,5 +1,6 @@
 import { game } from '../engine.js';
 import assets from '../assets.json';
+import { ACTORS, spawnActor } from '../art/sprites.js';
 
 const NAME = 'HeartGuard';
 
@@ -25,7 +26,7 @@ export const Title = {
         const W = game.screen.width, H = game.screen.height;
         game.background.picture('tissue', 'cover');
         game.spawn({ id: 'glow', texture: 'aura', x: W / 2, y: H * 0.21, layer: 'back' });
-        game.spawn({ id: 'heart', anims: { beat: { strip: 'heart', fps: 10 } }, play: 'beat', texture: 'heart', x: W / 2, y: H * 0.21, layer: 'world' });
+        spawnActor('heart', { x: W / 2, y: H * 0.21 }, ACTORS.heart);
         game.ui.label({ anchor: 'center', y: -H * 0.12, w: W - 64, h: 160, text: NAME, style: 'heading' });
         let starting = false;
         const start = (): void => {

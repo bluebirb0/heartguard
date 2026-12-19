@@ -145,8 +145,8 @@ crew rather than drawing or synthesizing it in code:
   so it follows them to the end and you hear when it's done, and keep building in between.
   - **Done:** the new files are in `game/assets.json` (what each is for in `design/assets.md`), the game is baked
     again, and it lists what's new by key. Pictures are downloaded to `design/crew/` so you can look at them. Put
-    each into the game where it belongs, check it with `play`, and tell the person what came in. `game/assets.json`
-    is the crew's: it's written again every time their files come in, so never edit it by hand (the edit is lost).
+    each into the game where it belongs, check it with `play`, and tell the person what came in. The sync can
+    replace `game/assets.json`. Preserve and merge back Heartguard's local asset entries when syncing crew files.
     When the game needs a file sooner than its pack loads, handle that in the game's code.
   - **The Chief asks something** (which style, or before spending credits): ask the person, and never answer for them.
     Then `npm run -s crew -- --answer "<their reply>"` sends their answer and follows on.
@@ -165,22 +165,21 @@ crew rather than drawing or synthesizing it in code:
 
 ## Your own files
 
-When the person gives you a file for the game (a picture, sound, music, video, 3D model, font, text, JSON or XML, or
-any other file the game loads), or points you at one on this machine, upload it to their game on phaser.io:
+Bundle owner-supplied game files locally by default for Heartguard. Put the approved file in the appropriate
+folder under `game/assets/`, register its relative URL and key in `game/assets.json`, and include the URL in
+`game/manifest.json` so the build ships it. For sprite sheets, record the cell dimensions, columns, and rows.
+Follow [the art review workflow](design/art/README.md) for art and verify the approved bytes before building.
+
+Use Phaser's managed upload only when the owner asks for that workflow. It requires Phaser Pro:
 
 ```
 npm run -s upload -- <file or folder> [<file> …] --note "<what it's for, in the person's words>"
 ```
 
-Each file comes back as a key in `game/assets.json` (`--key <key>` chooses it for one file), with what it's for in
-`design/assets.md` under **Your files**, and the game is baked again. Use it by that key, like the crew's files.
-**Never copy the person's file into `game/` or add it to `game/assets.json` by hand**: the next upload or pull writes
-that file again, and the edit is lost. `npm run -s upload -- --list` shows the game's files;
-`npm run -s upload -- --remove <key>` takes one out. A file is up to 100 MB. A picture over 8192 px on a side isn't
-uploaded, since no device can draw it: ask the person whether to resize it to 4096 px (`--resize`) or leave it out. One
-over 4096 px is uploaded with a warning, since many phones can't draw it: tell the person. Uploading is part of Phaser Pro: if the
-command says so, tell the person. Every upload is checked on phaser.io; if Phaser staff are reviewing one, `publish`
-says the game is unpublished until they have.
+Managed uploads come back by key in `game/assets.json` and appear under **Your files** in `design/assets.md`.
+Preserve local entries before running an upload, crew sync, or design pull, then merge them back if the command
+replaces `game/assets.json`. Use `npm run -s upload -- --list` to list managed files and
+`npm run -s upload -- --remove <key>` to remove one. Managed uploads may be held for Phaser staff review.
 
 ## Changes from the review page
 

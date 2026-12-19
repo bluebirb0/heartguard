@@ -1,23 +1,35 @@
-import { heartGap } from './collision.js';
+import { footprint, gapTo, type Circle } from './collision.js';
 import type { Arena, Body, Point } from './arena.js';
 
 export const HEART = 0;
-export const OUTLET_RATE = 100;
+export const OUTLET_RATE = 1.5;
 export const CATALOG = [
-    { texture: 'bulb', name: 'Aortic Bulb', radius: 29, hp: 60, price: 1800, gain: 1.5,
-        description: 'Amplifies the plasma entering this vessel.' },
-    { texture: 'graft', name: 'Capillary Graft', radius: 22, hp: 40, price: 600, gain: 1,
-        description: 'A small junction for branching veins.' },
-    { texture: 'knot', name: 'Arterial Knot', radius: 27, hp: 150, price: 1050, gain: 1,
-        description: 'A thick-walled junction that absorbs hits.' },
+    { texture: 'bulb', name: 'Aortic Bulb', radius: 29, hp: 60, price: 50, gain: 1.5,
+        description: 'Amplifies incoming plasma.' },
+    { texture: 'artery', name: 'Artery', radius: 22, hp: 40, price: 20, gain: 1,
+        description: 'Splits flow between branches.' },
+    { texture: 'rib', name: 'Rib', radius: 44, hp: 150, price: 30, gain: 0,
+        description: 'A curved wall that absorbs hits.' },
 ] as const;
 export type Stock = typeof CATALOG[number];
 const REACH = 26;
-const STARTING_PLASMA = 600;
+const STARTING_PLASMA = 9;
+
+// The HUD and the transaction checks must agree at fractional income boundaries.
+export function available(network: Network): number
+{
+    return network.infinitePlasma ? Infinity : Math.floor(network.balance + 1e-8);
+}
+
+export function plasmaLabel(network: Network): string
+{
+    return network.infinitePlasma ? 'Unlimited plasma' : available(network) + ' plasma';
+}
 
 export type Structure = Body & {
     id: number;
     stock: Stock;
+    parts: Circle[];
     source: number | null;
     input: number;
     output: number;
@@ -33,6 +45,7 @@ export function createNetwork()
         heartRate: OUTLET_RATE,
         income: OUTLET_RATE,
         balance: STARTING_PLASMA,
+        infinitePlasma: false,
     };
 }
 
@@ -89,13 +102,14 @@ export function advanceNetwork(n: Network, dt: number): void
 export function placementError(arena: Arena, at: Point, stock: Stock): string | null
 {
     if (arena.heart.hp <= 0) return 'Run ended';
-    if (arena.network.balance < stock.price) return 'Not enough plasma';
+    if (available(arena.network) < stock.price) return 'Not enough plasma';
     const { x, y } = at;
     const r = stock.radius;
     if (x < r || x > arena.width - r || y < r || y > arena.height - r) return 'Outside arena';
-    const overlaps = (b: Body) => Math.hypot(b.x - x, b.y - y) < r + b.radius;
-    if (heartGap(arena.heart, at, r) < 0 || overlaps(arena.player) ||
-        arena.enemies.some(overlaps) || arena.network.structures.some(overlaps)) return 'Space occupied';
+    const parts = footprint(at, r, stock.texture === 'rib');
+    const overlaps = (b: Circle) => gapTo(parts, b, b.radius) < 0;
+    if (arena.heart.parts.some(overlaps) || overlaps(arena.player) ||
+        arena.enemies.some(overlaps) || arena.network.structures.some(b => b.parts.some(overlaps))) return 'Space occupied';
     return null;
 }
 
@@ -103,10 +117,10 @@ export function placeStructure(arena: Arena, at: Point, stock: Stock): boolean
 {
     if (placementError(arena, at, stock)) return false;
     const n = arena.network;
-    n.balance -= stock.price;
+    if (!n.infinitePlasma) n.balance = Math.max(0, n.balance - stock.price);
     n.structures.push({
         id: n.nextId++, stock, x: at.x, y: at.y, radius: stock.radius, hp: stock.hp, maxHp: stock.hp,
-        hitFlash: 0, source: null, input: 0, output: 0,
+        hitFlash: 0, source: null, input: 0, output: 0, parts: footprint(at, stock.radius, stock.texture === 'rib'),
     });
     return true;
 }
@@ -121,11 +135,11 @@ export function removeStructure(n: Network, id: number): void
 /** Distance to the edge, since the guard cannot walk through the heart. */
 export function nearbyNode({ player, heart, network }: Arena): number | null
 {
-    const gap = (b: Body) => Math.hypot(b.x - player.x, b.y - player.y) - b.radius - player.radius;
-    let distance = heartGap(heart, player, player.radius);
+    let distance = gapTo(heart.parts, player, player.radius);
     let id: number = HEART;
     for (const b of network.structures) {
-        const d = gap(b);
+        if (!b.stock.gain) continue;
+        const d = gapTo(b.parts, player, player.radius);
         if (d < distance || (d === distance && !b.input)) {
             distance = d;
             id = b.id;
@@ -138,6 +152,9 @@ export function interact(arena: Arena): string
 {
     const n = arena.network;
     const target = nearbyNode(arena);
+    if (target === null && n.structures.some(b => !b.stock.gain && gapTo(b.parts, arena.player, arena.player.radius) <= REACH)) {
+        return 'Ribs do not carry plasma';
+    }
     if (target === n.playerSource) return target === null ? 'Already detached' : 'Already connected';
     let name = 'heart';
     if (target !== null && target !== HEART) {
