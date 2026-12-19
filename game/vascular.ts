@@ -4,11 +4,11 @@ import type { Arena, Body, Point } from './arena.js';
 export const HEART = 0;
 export const OUTLET_RATE = 1.5;
 export const CATALOG = [
-    { texture: 'bulb', name: 'Aortic Bulb', radius: 29, hp: 60, price: 50, gain: 1.5,
+    { texture: 'bulb', name: 'Aortic Bulb', radius: 29, hp: 60, price: 50, gain: 1.5, rotatable: false,
         description: 'Amplifies incoming plasma.' },
-    { texture: 'artery', name: 'Artery', radius: 22, hp: 40, price: 20, gain: 1,
+    { texture: 'junction', name: 'Junction', radius: 24, hp: 40, price: 20, gain: 1, rotatable: false,
         description: 'Splits flow between branches.' },
-    { texture: 'rib', name: 'Rib', radius: 44, hp: 150, price: 30, gain: 0,
+    { texture: 'rib', name: 'Rib', radius: 45, hp: 150, price: 30, gain: 0, rotatable: true,
         description: 'A curved wall that absorbs hits.' },
 ] as const;
 export type Stock = typeof CATALOG[number];
@@ -104,7 +104,7 @@ export function placementError(arena: Arena, at: Point, stock: Stock, vertical =
 {
     if (arena.heart.hp <= 0) return 'Run ended';
     if (available(arena.network) < stock.price) return 'Not enough plasma';
-    const parts = footprint(at, stock.texture, vertical);
+    const parts = footprint(at, stock.texture, stock.rotatable && vertical);
     if (parts.some(({ x, y, radius }) => x < radius || x > arena.width - radius ||
         y < radius || y > arena.height - radius)) return 'Outside arena';
     const overlaps = (b: Circle) => gapTo(parts, b, b.radius) < 0;
@@ -115,6 +115,7 @@ export function placementError(arena: Arena, at: Point, stock: Stock, vertical =
 
 export function placeStructure(arena: Arena, at: Point, stock: Stock, vertical = false): boolean
 {
+    vertical = stock.rotatable && vertical;
     if (placementError(arena, at, stock, vertical)) return false;
     const n = arena.network;
     if (!n.infinitePlasma) n.balance = Math.max(0, n.balance - stock.price);

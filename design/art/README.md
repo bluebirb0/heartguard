@@ -10,7 +10,8 @@ The PNGs linked below are the production originals. Each link opens the exact sh
 | Guard C | [Guard](../../game/assets/characters/guard.png) | Two steps facing right. The first pose doubles as idle. |
 | Enemies C | [Walks](../../game/assets/enemies/walk.png) | Rose walker on the first row, mauve profile on the second. Both face left. |
 | Owner-supplied Aortic Bulb | [Aortic Bulb](../../game/assets/structures/aortic-bulb.png) | The market, placement preview, and arena share the supplied PNG. |
-| Structure placeholders | [Artery and Rib](../../game/art.ts) | A square and a rectangle, respectively. The Rib can be placed horizontally or vertically. |
+| Owner-supplied Junction | [Junction](../../game/assets/structures/junction.png) | Ground-level flow splitter with a silhouette shadow. |
+| Owner-supplied Rib | [Rib](../../game/assets/structures/rib.png) | The base and five bone roots block movement and shots. The Rib can be placed horizontally or vertically. |
 | Effects A | [Blood and accessories](../../game/assets/effects/blood.png) | Aiming attachment, plasma bead, two splatters. The bead also represents shots and flow pulses at smaller sizes. |
 | Arena | [Tissue](../../game/assets/arena/tissue.png) | Fixed backdrop with the raised beads removed |
 | Market | [Book](../../game/assets/ui/market-book.png) | Parchment underneath interactive controls |

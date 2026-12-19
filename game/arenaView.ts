@@ -20,17 +20,18 @@ const BLASTER_DEPTH_OFFSET = 1;
 function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, flow?: () => string, vertical = false)
 {
     const art = ACTORS[key];
-    const { sprite, sync } = spawnActor(id, body, art);
+    const { sprite, sync } = spawnActor(id, body, art, vertical);
     const [width, height] = art.shadow;
-    // A tight contact shadow follows the implanted heart's actual contour.
-    const implanted = key === 'heart';
+    // Ground-level organs use an outline shadow directly under their silhouettes.
+    const implanted = key === 'heart' || key === 'junction';
     const top = vertical ? art.width / 2 : art.top;
-    const feet = implanted ? HEART_SHADOW_DROP : key === 'rib' ? 2 : art.foot - height / 4;
-    const shadow = implanted ? { texture: art.texture, tint: '#180309', alpha: 0.58 } : { texture: 'shade' };
+    const feet = implanted ? HEART_SHADOW_DROP : key === 'rib' ? 0 : art.foot - height / 4;
+    const shadow = implanted ? { texture: art.texture, tint: '#180309', alpha: 0.58 } :
+        { texture: key === 'rib' ? 'rib-shadow' : 'shade' };
     const shade = game.spawn({ id: 'shadow', ...shadow, layer: 'world', z: SHADOW_DEPTH,
         width, height, x: body.x, y: body.y + feet });
     const bar = healthBar(body, top, fill, id, flow);
-    if (vertical) sprite.rot = shade.rot = Math.PI / 2;
+    if (vertical) shade.rot = Math.PI / 2;
 
     function update(details: boolean, offline = false, scale = 1): void {
         sync(scale);

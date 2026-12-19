@@ -50,8 +50,8 @@ export function createMarket(arena: Arena)
 
     const quick = game.ui.button({ id: 'market', anchor: 'top-right', x: -152, y: 16, h: 46,
         style: 'icon', icon: 'shop', iconSize: 21, text: 'Market  [B]', tabIndex: -1, onClick: toggle });
-    const rotate = game.ui.button({ id: 'rotate-rib', anchor: 'top-right', x: -310, y: 16, h: 46,
-        style: 'icon', icon: 'restart', iconSize: 19, text: 'Rotate [T]', hidden: true, tabIndex: -1, onClick: rotateRib });
+    const rotate = game.ui.button({ id: 'rotate-structure', anchor: 'top-right', x: -310, y: 16, h: 46,
+        style: 'icon', icon: 'restart', iconSize: 19, text: 'Rotate [T]', hidden: true, tabIndex: -1, onClick: rotatePlacement });
     const shop = createShop(n, (item, quantity) => {
         if (mode !== 'market' || available(n) < item.price * quantity) return;
         stock = item;
@@ -82,7 +82,7 @@ export function createMarket(arena: Arena)
     function change(next: Mode): void {
         mode = next;
         shop.show(next === 'market');
-        rotate.ui.hidden = next !== 'placing' || stock.texture !== 'rib';
+        rotate.ui.hidden = next !== 'placing' || !stock.rotatable;
         if (next !== 'placing') remaining = 0;
         quick.ui.text = next === 'combat' ? 'Market  [B]' : 'Cancel  [B]';
         quick.ui.icon = next === 'combat' ? 'shop' : 'close';
@@ -92,8 +92,8 @@ export function createMarket(arena: Arena)
     function toggle(): void {
         change(mode === 'combat' ? 'market' : 'combat');
     }
-    function rotateRib(): void {
-        if (mode !== 'placing' || stock.texture !== 'rib') return;
+    function rotatePlacement(): void {
+        if (mode !== 'placing' || !stock.rotatable) return;
         vertical = !vertical;
         preview.rot = ring.handle.rot = vertical ? Math.PI / 2 : 0;
     }
@@ -108,7 +108,7 @@ export function createMarket(arena: Arena)
             input.escape = false;
             change('combat');
         } else if (input.market) toggle();
-        if (input.rotateBuild) rotateRib();
+        if (input.rotateBuild) rotatePlacement();
         if (!input.fire) waitForRelease = false;
         if (mode === 'placing' && input.confirm && input.aim && !waitForRelease && !game.ui.hot) {
             if (placeStructure(arena, input.aim, stock, vertical) && --remaining === 0) {
@@ -136,8 +136,8 @@ export function createMarket(arena: Arena)
             if (at) {
                 ring.handle.x = at.x;
                 ring.handle.y = at.y;
-                preview.x = at.x + placement.dx;
-                preview.y = at.y + placement.dy;
+                preview.x = at.x + (vertical ? -placement.dy : placement.dx);
+                preview.y = at.y + (vertical ? placement.dx : placement.dy);
                 ring.handle.tint = reason ? '#ff594d' : '#66ffce';
                 preview.tint = reason ? '#ff786c' : '#ffffff';
             }

@@ -1,6 +1,6 @@
 import { game } from '../engine.js';
 import { HEART_SIZE, type Point } from '../arena.js';
-import { ARTERY_SIZE, RIB_HEIGHT, RIB_WIDTH } from '../collision.js';
+import { JUNCTION_WIDTH, RIB_ORIGIN, RIB_SHADOW, RIB_WIDTH } from '../collision.js';
 import { BLASTER_GRIP, BLASTER_WIDTH } from '../blaster.js';
 import type { Stock } from '../vascular.js';
 
@@ -30,10 +30,9 @@ export const ACTORS: Record<'heart' | 'guard' | 'basic' | 'purple' | Stock['text
     purple: { texture: 'enemies', frame: 2, width: 67, origin: [324, 306], top: 18, foot: 18, shadow: [39, 11],
         animation: { fps: 4, offsets: [0, 1] } },
     bulb: { texture: 'bulb', frame: 0, width: 110, origin: [600, 737], top: 65, foot: 22, shadow: [58, 17] },
-    artery: { texture: 'artery', frame: 0, width: ARTERY_SIZE, origin: [ARTERY_SIZE / 2, ARTERY_SIZE / 2],
-        top: ARTERY_SIZE / 2, foot: ARTERY_SIZE / 2, shadow: [ARTERY_SIZE + 4, 10] },
-    rib: { texture: 'rib', frame: 0, width: RIB_WIDTH, origin: [RIB_WIDTH / 2, RIB_HEIGHT / 2],
-        top: RIB_HEIGHT / 2, foot: RIB_HEIGHT / 2, shadow: [RIB_WIDTH + 4, RIB_HEIGHT + 4] },
+    junction: { texture: 'junction', frame: 0, width: JUNCTION_WIDTH, origin: [258, 253],
+        top: 24, foot: 24, shadow: [JUNCTION_WIDTH * 1.06, JUNCTION_WIDTH * 1.06] },
+    rib: { texture: 'rib', frame: 0, width: RIB_WIDTH, origin: RIB_ORIGIN, top: 53, foot: 13, shadow: RIB_SHADOW },
 };
 
 export const BEAD: ImageSpec = { texture: 'blood', frame: 1, width: 44, origin: [313, 328] };
@@ -57,12 +56,12 @@ export function layout(art: ImageSpec, width = art.width)
     };
 }
 
-export function spawnActor(id: string, at: Point, art: ActorArt)
+export function spawnActor(id: string, at: Point, art: ActorArt, vertical = false)
 {
     const { picture, index, dx, dy } = layout(art);
     const cycle = art.animation;
     const sprite = game.spawn({
-        ...picture, id, layer: 'world', x: at.x + dx, y: at.y + dy,
+        ...picture, id, layer: 'world', x: at.x, y: at.y, rot: vertical ? Math.PI / 2 : 0,
         anims: cycle ? {
             cycle: { frames: cycle.offsets.map(offset => index + offset), fps: cycle.fps },
             idle: { frames: [index], fps: 1 },
@@ -70,8 +69,8 @@ export function spawnActor(id: string, at: Point, art: ActorArt)
         play: cycle ? 'cycle' : undefined,
     });
     function sync(scale = 1): void {
-        sprite.x = at.x + dx * sprite.sx * scale;
-        sprite.y = at.y + dy * scale;
+        sprite.x = at.x + (vertical ? -dy : dx * sprite.sx) * scale;
+        sprite.y = at.y + (vertical ? dx : dy) * scale;
         sprite.z = at.y + art.foot * scale;
     }
     sync();

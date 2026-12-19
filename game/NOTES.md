@@ -17,8 +17,8 @@ Close the controlled browser with `npm run play -- stop`.
   arrows or scrollbar to scroll. Pharma and Demon are still previews.
   Choose a quantity with minus or plus, then Buy. Click once per placement.
   The whole order must be affordable. Only valid placements cost plasma.
-  While placing a Rib, press **T** or click **Rotate [T]** (`rotate-rib`) to turn it 90°. Esc or B cancels placement.
-- After 8 seconds, try an Artery at (841, 504) and press **E** within 26 px of its edge to
+  Rotatable structures show **Rotate [T]** (`rotate-structure`) during placement. Press **T** or click it to turn a Rib 90°. Esc or B cancels placement.
+- After 8 seconds, try a Junction at (841, 504) and press **E** within 26 px of its edge to
   supply it. An unpowered vessel gets its inlet from your previous source.
   E near a powered vessel or the heart transfers only the guard's inlet.
   E in open space detaches. A detached guard walks at 40% speed and cannot
@@ -41,14 +41,14 @@ Close the controlled browser with `npm run play -- stop`.
 
 - Each run starts with 9 plasma. Each direct heart outlet generates 1.5/s.
   The Aortic Bulb (50 plasma, 60 HP) multiplies flow by 1.5. Two in series
-  supply 3.375/s. An Artery (20 plasma, 40 HP) forwards its input unchanged.
+  supply 3.375/s. A Junction (20 plasma, 40 HP) forwards its input unchanged.
   Both split output equally among branches. Only the guard's inlet and unused
   terminal output enter the wallet. Destroying a vessel interrupts supply
   downstream. Reconnect the orphan to a live source to restore it.
 - The heart and supplied vessels heal 1 HP every 5 seconds while damaged.
   Walk and dash into the upper vessels. The entire implanted heart blocks the Guard.
-- The Rib (30 plasma, 150 HP) blocks movement and shots along its rectangular
-  footprint. It needs no supply. Enemies can attack it and resume after it falls.
+- The Rib (30 plasma, 150 HP) blocks movement and shots along its ground pad and
+  five bone roots. It needs no supply. Enemies can attack it and resume after it falls.
 - Shots cost 0.015 plasma and deal 10 damage at 900 px/s. Each kill has
   a 15% chance of dropping a bead. Enter its 88 px range to attract it.
   Collection adds 5 plasma on contact, even if the guard dashes away mid-pull.
@@ -75,5 +75,5 @@ Close the controlled browser with `npm run play -- stop`.
 - ui/market.ts handles the HUD, interaction hints and build mode. ui/shop.ts
   and ui/shopArt.ts build the shop. ui/healthBars.ts anchors meters and
   ui/theme.ts defines styles. manifest.json and manifest.lock.json pin packs.
-- Inspect IDs include market, shop, tab-market, tab-pharma, tab-demon, more-artery, less-artery, buy-bulb, buy-artery, buy-rib,
+- Inspect IDs include market, shop, tab-market, tab-pharma, tab-demon, more-junction, less-junction, buy-bulb, buy-junction, buy-rib,
   scroll-down, scroll-up, close-shop, pause-overlay, preview, footprint, structure, player, heart, vein, links, cursor, shot, enemy, pickup and splat.

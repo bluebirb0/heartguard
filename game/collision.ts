@@ -20,22 +20,32 @@ export function heartGeometry(x: number, y: number, size: number)
     return { radius: 220 * scale, parts: HEART_PARTS.map(circle) };
 }
 
-export const ARTERY_SIZE = 40;
-export const RIB_WIDTH = 88;
-export const RIB_HEIGHT = 22;
-type StructureKind = 'bulb' | 'artery' | 'rib';
+export const JUNCTION_WIDTH = 56;
+export const RIB_WIDTH = 112;
+export const RIB_ORIGIN: [number, number] = [755, 784];
+export const RIB_SHADOW: [number, number] = [106, 44];
+type StructureKind = 'bulb' | 'junction' | 'rib';
+
+function scaledParts(parts: number[][], scale: number, ox = 0, oy = 0): Circle[]
+{
+    return parts.map(([x, y, radius]) => ({ x: (x - ox) * scale, y: (y - oy) * scale, radius: radius * scale }));
+}
 
 // Overlapping circles approximate the silhouettes for the existing circle sweeps.
 const STRUCTURE_PARTS: Record<StructureKind, Circle[]> = {
     bulb: [
         { x: 3, y: -2, radius: 25 }, { x: -11, y: -11, radius: 18 },
     ],
-    artery: [-1, 0, 1].flatMap(row => [-1, 0, 1].map(col => ({
-        x: col * ARTERY_SIZE / 4, y: row * ARTERY_SIZE / 4, radius: ARTERY_SIZE / 4,
-    }))),
-    rib: Array.from({ length: 9 }, (_, i) => ({
-        x: (i / 8 - 0.5) * (RIB_WIDTH - RIB_HEIGHT), y: 0, radius: RIB_HEIGHT / 2,
-    })),
+    junction: scaledParts([
+        [0, 0, 183], [0, -108, 112], [0, 106, 113],
+        [-94, -34, 116], [94, -34, 116], [-80, 67, 110], [80, 67, 110],
+    ], JUNCTION_WIDTH / 512),
+    rib: scaledParts([
+        // Follow the red ground pad, then add the five bone roots above its edge.
+        [240, 719, 82], [340, 785, 70], [455, 811, 82], [594, 832, 86],
+        [754, 835, 119], [914, 832, 86], [1054, 810, 82], [1170, 785, 70], [1269, 716, 81],
+        [250, 658, 86], [474, 686, 103], [760, 712, 107], [1034, 687, 103], [1260, 657, 85],
+    ], RIB_WIDTH / 1536, ...RIB_ORIGIN),
 };
 
 export function footprint(at: Point, kind: StructureKind, vertical = false): Circle[]
