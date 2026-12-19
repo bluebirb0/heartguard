@@ -11,8 +11,7 @@ import { aimBlaster } from './blaster.js';
 const HEART_COLOR = '#ff5252';
 const GUARD_COLOR = '#66efcc';
 const ENEMY_COLOR = '#ffd179';
-const CAST_SHADOW_DEPTH = -4.5; // Below veins so the tether stays visible on the floor.
-const CONTACT_EDGE_DEPTH = -2; // Above veins and flow pulses, directly under ground-level organs.
+const SHADOW_DEPTH = -4.5; // Above bloodstains and below the actors.
 const OFFLINE = '#907c93';
 const JUNCTION_OFFLINE = '#d1a8ac';
 const SHOT_WIDTH = 23;
@@ -33,7 +32,7 @@ function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, f
     const feet = SHADOW_DROP[key] ?? art.foot - height / 4;
     const shadow = implanted ? { texture: art.texture, tint: '#180309', alpha: 0.58 } :
         { texture: key === 'rib' ? 'rib-shadow' : 'shade' };
-    const shade = game.spawn({ id: 'shadow', ...shadow, layer: 'world', z: implanted ? CONTACT_EDGE_DEPTH : CAST_SHADOW_DEPTH,
+    const shade = game.spawn({ id: 'shadow', ...shadow, layer: 'world', z: SHADOW_DEPTH,
         width, height, x: body.x, y: body.y + feet });
     const light = junction ? game.spawn({ id: 'vessel-light', texture: 'aura', layer: 'back',
         x: body.x, y: body.y, width: width * JUNCTION_LIGHT_SCALE, alpha: JUNCTION_LIGHT_ALPHA, visible: false }) : null;

@@ -37,6 +37,7 @@ const SPAWN_EDGES = ['left', 'bottom', 'right', 'left', 'top', 'right', 'bottom'
 const SHOT_INTERVAL = 0.1;
 const BLOOD_SHOT = { kind: 'aimed', count: 1, speed: 900, radius: 3, life: 2.2 } as const;
 const SHOT_COST = 0.015;
+const FULL_SHOT_COST = 1;
 const SHOT_DAMAGE = 10;
 const HIT_FLASH_SECONDS = 0.12;
 const TIME_EPSILON = 1e-9; // Avoid losing a fixed step to cooldown rounding.
@@ -62,7 +63,8 @@ export function createArena(width: number, height: number, random: () => number)
         heart: { ...body(width / 2, height / 2, 0, HEART_HP), id: HEART,
             ...heartGeometry(width / 2, height / 2, HEART_SIZE * DEFAULT_HEART_SCALE) },
         player: body(width * 0.7, height * 0.7, PLAYER_RADIUS, PLAYER_HP),
-        debug: { heartScale: DEFAULT_HEART_SCALE, playerSpeed: 1, spawnRate: 1, dashRefreshRate: DEFAULT_DASH_REFRESH },
+        debug: { heartScale: DEFAULT_HEART_SCALE, playerSpeed: 1, spawnRate: 1,
+            dashRefreshRate: DEFAULT_DASH_REFRESH, fullPriceShots: false },
         dashDirection: { x: 0, y: 0 }, dashTime: 0, dashCooldown: 0,
         network: createNetwork(),
         enemies: [] as Enemy[], projectiles: createProjectiles(), impacts: [] as Impact[],
@@ -182,7 +184,8 @@ function shoot(arena: Arena, aim: Point): void
 {
     const { network } = arena;
     if (network.playerSource === null || network.playerRate <= 0) return;
-    if (!network.infinitePlasma && network.balance < SHOT_COST) return;
+    const cost = arena.debug.fullPriceShots ? FULL_SHOT_COST : SHOT_COST;
+    if (!network.infinitePlasma && network.balance < cost) return;
     const { grip, angle, muzzle } = aimBlaster(arena.player, aim);
     if (aim.x === grip.x && aim.y === grip.y) return;
     // Cover between the grip and muzzle still blocks a point-blank shot.
@@ -190,7 +193,7 @@ function shoot(arena: Arena, aim: Point): void
     const hit = sweep(grip, BLOOD_SHOT.radius, muzzle, solids);
     if (hit.blocker) arena.impacts.push({ x: hit.x, y: hit.y, kind: 'structure' });
     else arena.projectiles.emit(BLOOD_SHOT, muzzle, angle, 'player', SHOT_DAMAGE);
-    if (!network.infinitePlasma) network.balance -= SHOT_COST;
+    if (!network.infinitePlasma) network.balance -= cost;
     arena.shots++;
     arena.events.add('shot');
     arena.nextShot = arena.elapsed + SHOT_INTERVAL;

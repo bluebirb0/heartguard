@@ -4,7 +4,7 @@ import type { PlayInput } from '../input.js';
 
 const MARGIN = 16;
 const WIDTH = 212;
-const HEIGHT = 205;
+const HEIGHT = 235;
 const INSET = 10;
 const CONTROL_WIDTH = WIDTH - INSET * 2;
 const SPEED_RANGE = { min: 0.5, max: 3, step: 0.25 };
@@ -37,7 +37,7 @@ export function createDebugMenu(arena: Arena)
         button.ui.text = panel.ui.hidden ? 'Debug [G]' : 'Hide debug [G]';
     }
 
-    function slider(id: string, label: string, field: keyof Arena['debug'], y: number, range: typeof SPEED_RANGE): void {
+    function slider(id: string, label: string, field: Exclude<keyof Arena['debug'], 'fullPriceShots'>, y: number, range: typeof SPEED_RANGE): void {
         const value = (amount: number) => `${label}  ${Number(amount.toFixed(2))}×`;
         const caption = game.ui.label({
             id: `${id}-value`, parent: panel, x: INSET, y, w: CONTROL_WIDTH, h: 19, style: LABEL,
@@ -59,12 +59,27 @@ export function createDebugMenu(arena: Arena)
     slider('debug-spawn-rate', 'Enemy spawn rate', 'spawnRate', 49, SPAWN_RANGE);
     slider('debug-dash-refresh', 'Dash refresh rate', 'dashRefreshRate', 90, DASH_RANGE);
     slider('debug-heart-size', 'Heart size', 'heartScale', 131, HEART_RANGE);
-    game.ui.checkbox({
-        id: 'debug-infinite-plasma', parent: panel, x: INSET, y: 171, h: 24, w: CONTROL_WIDTH,
-        text: 'Infinite plasma', style: { ...LABEL, fill: '#43464d', border: 1, borderColor: '#9da4b0', radius: 2 },
-        roles: { tick: { fill: '#f4f4f5' } }, tabIndex: -1,
-        value: Number(arena.network.infinitePlasma),
-        onChange: value => { arena.network.infinitePlasma = value === 1; },
+    function checkbox(id: string, text: string, y: number, checked: boolean, onToggle: (checked: boolean) => void) {
+        return game.ui.checkbox({
+            id, text, parent: panel, x: INSET, y, h: 24, w: CONTROL_WIDTH,
+            style: { ...LABEL, fill: '#43464d', border: 1, borderColor: '#9da4b0', radius: 2 },
+            roles: { tick: { fill: '#f4f4f5' } }, tabIndex: -1,
+            value: Number(checked), onChange: value => onToggle(value === 1),
+        });
+    }
+    const infinite = checkbox('debug-infinite-plasma', 'Infinite plasma', 171, arena.network.infinitePlasma, checked => {
+        arena.network.infinitePlasma = checked;
+        if (checked) {
+            arena.debug.fullPriceShots = false;
+            fullPrice.ui.value = 0;
+        }
+    });
+    const fullPrice = checkbox('debug-full-price-shots', '1 plasma per shot', 201, arena.debug.fullPriceShots, checked => {
+        arena.debug.fullPriceShots = checked;
+        if (checked) {
+            arena.network.infinitePlasma = false;
+            infinite.ui.value = 0;
+        }
     });
 
     function handlePointer(input: PlayInput): boolean {

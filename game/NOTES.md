@@ -28,7 +28,7 @@ Close the controlled browser with `npm run play -- stop`.
   Detail mode survives retries. The dash meter is always on.
 - **G** or Debug at bottom left shows or hides the debug menu (`debug-toggle`, `debug-menu`). Heart size (`debug-heart-size`) scales the static heart, shadow and collision from 0.5× to 2× (default 1.2×).
   Move speed (`debug-speed`) scales walking. Enemy spawn rate (`debug-spawn-rate`) scales the spawn clock, with 0 stopping new spawns.
-  Dash refresh rate (`debug-dash-refresh`) changes cooldown speed live. Infinite plasma (`debug-infinite-plasma`) makes shots and purchases free. New runs reset the controls.
+  Dash refresh rate (`debug-dash-refresh`) changes cooldown speed live. Infinite plasma makes shots and purchases free. **1 plasma per shot** (`debug-full-price-shots`) switches off infinite plasma and charges 1 per shot. New runs reset the controls.
 - **pause** opens via P, the upper-right pause button or Esc outside the
   shop and placement. Test Resume, Restart, Main menu and sound toggle.
   Open the shop, change an order and pause with P. The menu appears instantly. All shop
