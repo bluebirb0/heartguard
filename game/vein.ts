@@ -4,7 +4,10 @@ import { sourceBody } from './vascular.js';
 import { BEAD, layout } from './art/sprites.js';
 
 const SAG = 62;
-export const VEIN_DEPTH_OFFSET = 48;
+const TETHER_DEPTH_OFFSET = 48;
+export const TETHER_ATTACHMENT_DEPTH_OFFSET = TETHER_DEPTH_OFFSET + 2;
+const LINK_DEPTH = -4;
+const LINK_PULSE_DEPTH = -2.5;
 type Brush = OffscreenCanvasRenderingContext2D;
 
 function curve(g: Brush, x: number, y: number, cx: number, cy: number, endX: number, endY: number): void
@@ -36,12 +39,12 @@ function bend(a: Point, b: Point): Point
 export function createVeins(arena: Arena)
 {
     const { network, player, width, height } = arena;
-    const depth = height + VEIN_DEPTH_OFFSET;
+    const depth = height + TETHER_DEPTH_OFFSET;
     const links = game.graphics({ id: 'links', layer: 'world' });
-    links.handle.z = depth;
+    links.handle.z = LINK_DEPTH;
     const span = Math.ceil(Math.hypot(width, height)) + 16;
     const tether = game.graphics({ id: 'vein', layer: 'world', width: span, height: SAG * 2 + 16 });
-    tether.handle.z = depth + 1;
+    tether.handle.z = depth;
     const pulses: Sprite[] = [];
     const pulseArt = layout(BEAD, 22);
     let revision = -1;
@@ -84,18 +87,19 @@ export function createVeins(arena: Arena)
         }
 
         let used = 0;
-        function pulse(a: Point, b: Point): void {
-            const dot = pulses[used] ??= game.spawn({ ...pulseArt.picture, id: 'flow', layer: 'world', z: depth + 2, x: a.x, y: a.y });
+        function pulse(a: Point, b: Point, z: number): void {
+            const dot = pulses[used] ??= game.spawn({ ...pulseArt.picture, id: 'flow', layer: 'world', x: a.x, y: a.y });
             const t = (arena.elapsed * 0.74 + used * 0.37) % 1;
             const offset = bend(a, b);
+            dot.z = z;
             dot.x = a.x + t * (b.x - a.x) + 2 * t * (1 - t) * offset.x + pulseArt.dx;
             dot.y = a.y + t * (b.y - a.y) + 2 * t * (1 - t) * offset.y + pulseArt.dy;
             used++;
         }
-        if (source) pulse(source, player);
+        if (source) pulse(source, player, depth + 1);
         for (const b of network.structures) {
             const a = sourceBody(arena, b.source);
-            if (a && b.input) pulse(a, b);
+            if (a && b.input) pulse(a, b, LINK_PULSE_DEPTH);
         }
         while (pulses.length > used) pulses.pop()?.destroy();
     };
