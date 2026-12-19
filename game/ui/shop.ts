@@ -17,7 +17,7 @@ const SCROLL_EASE = 20;
 const CARD_WIDTH = 448;
 const PORTRAITS = {
     bulb: { width: 124, lift: 24 },
-    junction: { width: 112, lift: 0 },
+    junction: { width: 117, lift: 0 },
     rib: { width: 120, lift: 21 },
 };
 const MAX_QUANTITY = 99;

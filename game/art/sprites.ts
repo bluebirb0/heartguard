@@ -20,7 +20,7 @@ type ActorArt = ImageSpec & {
     animation?: { fps: number; offsets: number[] };
 };
 
-const JUNCTION_ART_WIDTH = 49;
+const JUNCTION_ART_WIDTH = 51.2;
 
 export const ACTORS: Record<'heart' | 'guard' | 'basic' | 'purple' | Stock['texture'], ActorArt> = {
     heart: { texture: 'heart', frame: 0, width: HEART_SIZE, origin: [256.5, 251.5],
@@ -32,7 +32,7 @@ export const ACTORS: Record<'heart' | 'guard' | 'basic' | 'purple' | Stock['text
     purple: { texture: 'enemies', frame: 2, width: 67, origin: [324, 306], top: 18, foot: 18, shadow: [39, 11],
         animation: { fps: 4, offsets: [0, 1] } },
     bulb: { texture: 'bulb', frame: 0, width: 110, origin: [600, 737], top: 65, foot: 22, shadow: [58, 17] },
-    junction: { texture: 'junction', frame: 0, width: JUNCTION_ART_WIDTH, origin: [235.5, 230.5],
+    junction: { texture: 'junction', frame: 0, width: JUNCTION_ART_WIDTH, origin: [524.5, 533.5],
         top: 24, foot: 24, shadow: [JUNCTION_ART_WIDTH * 1.06, JUNCTION_ART_WIDTH * 1.06] },
     rib: { texture: 'rib', frame: 0, width: RIB_WIDTH, origin: RIB_ORIGIN, top: 53, foot: 13, shadow: RIB_SHADOW },
 };
