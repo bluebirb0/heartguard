@@ -32,7 +32,7 @@ export const ACTORS: Record<'heart' | 'guard' | 'basic' | 'purple' | Stock['text
         animation: { fps: 5, offsets: [0, 1] } },
     purple: { texture: 'enemies', frame: 2, width: 67, origin: [324, 306], top: 18, foot: 18, shadow: [39, 11],
         animation: { fps: 4, offsets: [0, 1] } },
-    bulb: { texture: 'bulb', frame: 0, width: 110, origin: [600, 737], top: 65, foot: 22, shadow: [68, 26] },
+    bulb: { texture: 'bulb', frame: 0, width: 110, origin: [600, 737], top: 65, foot: 22, shadow: [58, 17] },
     junction: { texture: 'junction', frame: 0, width: JUNCTION_ART_WIDTH, origin: [524.5, 533.5],
         top: 24, foot: 24, shadow: [JUNCTION_SHADOW_WIDTH, JUNCTION_SHADOW_WIDTH] },
     rib: { texture: 'rib', frame: 0, width: RIB_WIDTH, origin: RIB_ORIGIN, top: 53, foot: 13, shadow: RIB_SHADOW },

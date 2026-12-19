@@ -13,11 +13,11 @@ const GUARD_COLOR = '#66efcc';
 const ENEMY_COLOR = '#ffd179';
 const SHADOW_DEPTH = -4.5; // Above bloodstains and below vein links.
 const OFFLINE = '#907c93';
-const VESSEL_OFFLINE = '#d1a8ac';
+const JUNCTION_OFFLINE = '#d1a8ac';
 const SHOT_WIDTH = 23;
-const SHADOW_DROP: Partial<Record<keyof typeof ACTORS, number>> = { heart: 1.5, junction: 2.5, bulb: 16, rib: 0 };
-const VESSEL_LIGHT_SCALE = 2.25;
-const VESSEL_LIGHT_ALPHA = 0.32;
+const SHADOW_DROP: Partial<Record<keyof typeof ACTORS, number>> = { heart: 1.5, junction: 0, rib: 0 };
+const JUNCTION_LIGHT_SCALE = 2.25;
+const JUNCTION_LIGHT_ALPHA = 0.32;
 const BLASTER_DEPTH_OFFSET = 1;
 
 function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, flow?: () => string, vertical = false)
@@ -26,16 +26,16 @@ function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, f
     const { sprite, sync } = spawnActor(id, body, art, vertical);
     const [width, height] = art.shadow;
     // Ground-level organs use an outline shadow directly under their silhouettes.
-    const implanted = key === 'heart' || key === 'junction';
-    const vessel = key === 'junction' || key === 'bulb';
+    const junction = key === 'junction';
+    const implanted = key === 'heart' || junction;
     const top = vertical ? art.width / 2 : art.top;
     const feet = SHADOW_DROP[key] ?? art.foot - height / 4;
-    const shadow = implanted ? { texture: art.texture, tint: '#180309', alpha: key === 'junction' ? 0.76 : 0.58 } :
-        { texture: key === 'bulb' ? 'bulb-shadow' : key === 'rib' ? 'rib-shadow' : 'shade' };
+    const shadow = implanted ? { texture: art.texture, tint: '#180309', alpha: 0.58 } :
+        { texture: key === 'rib' ? 'rib-shadow' : 'shade' };
     const shade = game.spawn({ id: 'shadow', ...shadow, layer: 'world', z: SHADOW_DEPTH,
         width, height, x: body.x, y: body.y + feet });
-    const light = vessel ? game.spawn({ id: 'vessel-light', texture: 'aura', layer: 'back',
-        x: body.x, y: body.y, width: width * VESSEL_LIGHT_SCALE, alpha: VESSEL_LIGHT_ALPHA, visible: false }) : null;
+    const light = junction ? game.spawn({ id: 'vessel-light', texture: 'aura', layer: 'back',
+        x: body.x, y: body.y, width: width * JUNCTION_LIGHT_SCALE, alpha: JUNCTION_LIGHT_ALPHA, visible: false }) : null;
     const bar = healthBar(body, top, fill, id, flow);
     if (vertical) shade.rot = Math.PI / 2;
 
@@ -51,7 +51,7 @@ function actor(body: Body, id: string, key: keyof typeof ACTORS, fill: string, f
         shade.x = implanted ? sprite.x : body.x;
         shade.y = (implanted ? sprite.y : body.y) + feet * scale;
         if (light) light.visible = !offline;
-        const offlineTint = vessel ? VESSEL_OFFLINE : OFFLINE;
+        const offlineTint = junction ? JUNCTION_OFFLINE : OFFLINE;
         sprite.tint = body.hitFlash > 0 ? '#ff6060' : offline ? offlineTint : '#ffffff';
         bar.update(details, scale);
     }
