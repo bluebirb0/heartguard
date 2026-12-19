@@ -21,6 +21,16 @@ export function paintOverlays(): void
         halo(g, 170, 170, 96, '#ff502fa3');
     });
     game.paint('shade', 48, 16, g => oval(g, 24, 8, 23, 7, '#21041075'));
+    game.paint('bulb-shadow', 68, 26, g => {
+        g.translate(34, 13);
+        g.scale(34, 13);
+        const contact = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        contact.addColorStop(0, '#180309dd');
+        contact.addColorStop(0.7, '#180309a0');
+        contact.addColorStop(1, '#18030900');
+        g.fillStyle = contact;
+        g.fillRect(-1, -1, 2, 2);
+    });
     game.paint('fleck', 12, 8, g => fill(g, 'M0 6 Q3 6 4 3 C6 -1 13 0 11 4 Q10 7 7 6 Q4 8 0 6Z', '#ffffff'));
     game.paint('sight', 32, 32, g => {
         for (const [color, w] of [['#460819', 4], ['#ffefcf', 1.7]] as const) {
